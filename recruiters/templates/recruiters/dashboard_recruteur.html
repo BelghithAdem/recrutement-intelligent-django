@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard Recruteur - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="card-header" style="margin: 0;">💼 Dashboard Recruteur</h1>
+            <p style="color: #666; font-size: 1.1rem; margin-top: 0.5rem;">
+                Gérez vos offres et consultez les candidatures
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'accounts:modifier_profil' %}" class="btn btn-secondary" style="margin-right: 0.5rem;">
+                👤 Mon profil
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom: 2rem;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📝</div>
+        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ total_offres }}</h3>
+        <p style="opacity: 0.9;">Offres publiées</p>
+    </div>
+    
+    <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">👥</div>
+        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ total_candidatures }}</h3>
+        <p style="opacity: 0.9;">Candidatures reçues</p>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 class="card-header" style="margin: 0;">📋 Mes offres d'emploi</h2>
+        <a href="{% url 'recruiters:creer_offre' %}" class="btn btn-primary">
+            ➕ Créer une offre
+        </a>
+    </div>
+    
+    {% if mes_offres %}
+        <div>
+            {% for offre in mes_offres %}
+                <div style="border: 2px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">
+                                {{ offre.titre }}
+                            </h3>
+                            <p style="color: #666;">{{ offre.entreprise }} - {{ offre.ville }}</p>
+                        </div>
+                        <span class="badge {% if offre.active %}badge-success{% else %}badge-warning{% endif %}">
+                            {% if offre.active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="grid grid-2" style="margin-bottom: 1rem;">
+                        <p style="color: #888;">📅 Publié le {{ offre.date_creation|date:"d/m/Y" }}</p>
+                        <p style="color: #888;">👥 {{ offre.candidatures.count }} candidature(s)</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <a href="{% url 'recruiters:candidatures_offre' offre.id %}" class="btn btn-primary">
+                            Voir les candidatures
+                        </a>
+                        <a href="{% url 'recruiters:detail_offre' offre.id %}" class="btn btn-secondary">
+                            Voir l'offre
+                        </a>
+                        <a href="{% url 'recruiters:modifier_offre' offre.id %}" class="btn btn-secondary">
+                            ✏️ Modifier
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; color: #888; padding: 2rem;">
+            Vous n'avez pas encore publié d'offres.
+        </p>
+        <div style="text-align: center;">
+            <a href="{% url 'recruiters:creer_offre' %}" class="btn btn-primary">
+                ➕ Créer votre première offre
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

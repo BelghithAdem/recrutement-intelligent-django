@@ -1,0 +1,48 @@
+{% extends 'auth/base_auth.html' %}
+
+{% block title %}Connexion - Recrutement Intelligent{% endblock %}
+
+{% block auth_header %}
+<h1>Connexion</h1>
+<p>Accédez à votre espace personnel</p>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+            <ul class="errorlist">
+                {% for error in form.email.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+            <ul class="errorlist">
+                {% for error in form.password.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Se connecter</button>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+<div class="form-links">
+    <p><a href="{% url 'accounts:password_reset_request' %}">Mot de passe oublié ?</a></p>
+    <p>Pas encore de compte ? <a href="{% url 'accounts:register' %}">S'inscrire</a></p>
+</div>
+{% endblock %}
+

@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Accueil - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #667eea;">
+        🎯 Trouvez l'emploi parfait pour vous
+    </h1>
+    <p style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;">
+        Notre système intelligent analyse votre profil et vous recommande les offres qui vous correspondent le mieux
+    </p>
+    <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-primary">
+        Voir toutes les offres
+    </a>
+</div>
+
+<h2 style="text-align: center; margin: 3rem 0 2rem; color: #333;">
+    Dernières offres publiées
+</h2>
+
+{% if offres %}
+    {% for offre in offres %}
+        <div class="card">
+            <h3 style="color: #667eea;">{{ offre.titre }}</h3>
+            <p>{{ offre.entreprise }} - {{ offre.ville }}</p>
+            <p>{{ offre.description|truncatewords:30 }}</p>
+            <a href="{% url 'recruiters:detail_offre' offre.id %}" class="btn btn-primary">Voir les détails</a>
+        </div>
+    {% endfor %}
+{% else %}
+    <p style="text-align: center;">Aucune offre disponible</p>
+{% endif %}
+{% endblock %}

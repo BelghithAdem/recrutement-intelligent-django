@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ offre.titre }} - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<a href="{% url 'recruiters:liste_offres' %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none;">
+    ← Retour aux offres
+</a>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
+        <div>
+            <h1 style="color: #667eea; font-size: 2rem; margin-bottom: 0.5rem;">{{ offre.titre }}</h1>
+            <p style="font-size: 1.2rem; color: #666;">
+                <strong>{{ offre.entreprise }}</strong>
+            </p>
+        </div>
+        <span class="badge badge-info" style="font-size: 1rem; padding: 0.5rem 1rem;">
+            {{ offre.get_type_contrat_display }}
+        </span>
+    </div>
+    
+    {% if score_match > 0 %}
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin-bottom: 0.5rem;">🎯 Score de compatibilité</h3>
+                    <p style="opacity: 0.9;">Calculé selon votre profil</p>
+                </div>
+                <div style="font-size: 3rem; font-weight: bold;">
+                    {{ score_match }}%
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="grid grid-2" style="margin-bottom: 2rem;">
+        <div>
+            <p style="margin-bottom: 0.5rem;"><strong>📍 Localisation :</strong> {{ offre.ville }}</p>
+            <p style="margin-bottom: 0.5rem;"><strong>💼 Type :</strong> {{ offre.get_type_contrat_display }}</p>
+            <p style="margin-bottom: 0.5rem;"><strong>🎓 Niveau :</strong> {{ offre.get_niveau_etude_min_display }}</p>
+        </div>
+        <div>
+            <p style="margin-bottom: 0.5rem;"><strong>⏰ Expérience :</strong> {{ offre.annees_experience_min }}+ ans{% if offre.annees_experience_max %} (max {{ offre.annees_experience_max }}){% endif %}</p>
+            {% if offre.salaire_min %}
+                <p style="margin-bottom: 0.5rem;"><strong>💰 Salaire :</strong> {{ offre.salaire_min }} - {{ offre.salaire_max }} DT</p>
+            {% endif %}
+            <p style="margin-bottom: 0.5rem;"><strong>📅 Publié :</strong> {{ offre.date_creation|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+    
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+    
+    <div style="margin-bottom: 2rem;">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">📝 Description</h2>
+        <p style="white-space: pre-line; line-height: 1.8;">{{ offre.description }}</p>
+    </div>
+    
+    <div style="margin-bottom: 2rem;">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">🎯 Missions</h2>
+        <p style="white-space: pre-line; line-height: 1.8;">{{ offre.missions }}</p>
+    </div>
+    
+    <div style="margin-bottom: 2rem;">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">👤 Profil recherché</h2>
+        <p style="white-space: pre-line; line-height: 1.8;">{{ offre.profil_recherche }}</p>
+    </div>
+    
+    {% if offre.competences_requises.all %}
+        <div style="margin-bottom: 2rem;">
+            <h2 style="color: #667eea; margin-bottom: 1rem;">💡 Compétences requises</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for competence in offre.competences_requises.all %}
+                    <span class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                        {{ competence.nom }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+    
+    {% if user.is_authenticated %}
+        {% if user == offre.recruteur %}
+            <div style="background: #d1ecf1; padding: 1.5rem; border-radius: 8px; text-align: center;">
+                <p style="color: #0c5460; font-size: 1.1rem; margin-bottom: 1rem;">
+                    ℹ️ C'est votre offre
+                </p>
+                <a href="{% url 'recruiters:candidatures_offre' offre.id %}" class="btn btn-primary">
+                    Voir les candidatures
+                </a>
+            </div>
+        {% elif candidature_existante %}
+            <div style="background: #d4edda; padding: 1.5rem; border-radius: 8px; text-align: center;">
+                <p style="color: #155724; font-size: 1.1rem; margin-bottom: 1rem;">
+                    ✅ Vous avez déjà postulé à cette offre
+                </p>
+                <p style="color: #155724;">
+                    Statut : <strong>{{ candidature_existante.get_statut_display }}</strong>
+                </p>
+            </div>
+        {% else %}
+            <div style="text-align: center;">
+                <a href="{% url 'candidates:postuler' offre.id %}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">
+                    🚀 Postuler maintenant
+                </a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="background: #fff3cd; padding: 1.5rem; border-radius: 8px; text-align: center;">
+            <p style="color: #856404; margin-bottom: 1rem;">
+                Connectez-vous pour postuler à cette offre
+            </p>
+            <a href="{% url 'accounts:user_login' %}?next={% url 'recruiters:detail_offre' offre.id %}" class="btn btn-primary">
+                Se connecter
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

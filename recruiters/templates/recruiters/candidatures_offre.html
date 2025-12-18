@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Candidatures - {{ offre.titre }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'recruiters:dashboard_recruteur' %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none;">
+    ← Retour au dashboard
+</a>
+
+<div class="card">
+    <h1 class="card-header">{{ offre.titre }}</h1>
+    <p style="color: #666; font-size: 1.1rem;">
+        {{ offre.entreprise }} - {{ offre.ville }}
+    </p>
+    <p style="color: #888; margin-top: 0.5rem;">
+        📅 Publié le {{ offre.date_creation|date:"d/m/Y" }} | 👥 {{ candidatures.count }} candidature(s)
+    </p>
+</div>
+
+<div class="card">
+    <h2 class="card-header">👥 Candidatures reçues (triées par score)</h2>
+    
+    {% if candidatures %}
+        <div>
+            {% for candidature in candidatures %}
+                <div style="border: 2px solid {% if candidature.score_match >= 70 %}#28a745{% elif candidature.score_match >= 50 %}#ffc107{% else %}#e0e0e0{% endif %}; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div style="flex: 1;">
+                            <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">
+                                {{ candidature.candidat.user.get_full_name|default:candidature.candidat.user.username }}
+                            </h3>
+                            <p style="color: #666; margin-bottom: 0.5rem;">
+                                📧 {{ candidature.candidat.user.email }}
+                            </p>
+                            <p style="color: #666;">
+                                📞 {{ candidature.candidat.telephone }} | 📍 {{ candidature.candidat.ville }}
+                            </p>
+                        </div>
+                        
+                        <div style="text-align: right;">
+                            <div style="background: {% if candidature.score_match >= 70 %}#28a745{% elif candidature.score_match >= 50 %}#ffc107{% else %}#6c757d{% endif %}; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                                {{ candidature.score_match }}%
+                            </div>
+                            <span class="badge {% if candidature.statut == 'acceptee' %}badge-success{% elif candidature.statut == 'refusee' %}badge-warning{% else %}badge-info{% endif %}">
+                                {{ candidature.get_statut_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-2" style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                        <div>
+                            <p style="margin-bottom: 0.5rem;"><strong>⏰ Expérience :</strong> {{ candidature.candidat.annees_experience }} ans</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>🎓 Niveau :</strong> {{ candidature.candidat.get_niveau_etude_display }}</p>
+                        </div>
+                        <div>
+                            <p style="margin-bottom: 0.5rem;"><strong>💼 Type contrat :</strong> {{ candidature.candidat.get_types_contrat_display }}</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>📅 Candidature :</strong> {{ candidature.date_candidature|date:"d/m/Y" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if candidature.candidat.competences.all %}
+                        <div style="margin-bottom: 1rem;">
+                            <strong style="color: #667eea;">💡 Compétences :</strong>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                {% for comp in candidature.candidat.competences.all %}
+                                    <span class="badge badge-success">{{ comp.nom }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    {% if candidature.lettre_motivation %}
+                        <details style="margin-bottom: 1rem;">
+                            <summary style="cursor: pointer; color: #667eea; font-weight: 600;">
+                                📝 Voir la lettre de motivation
+                            </summary>
+                            <p style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; white-space: pre-line; border: 1px solid #e0e0e0;">
+                                {{ candidature.lettre_motivation }}
+                            </p>
+                        </details>
+                    {% endif %}
+                    
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        {% if candidature.candidat.cv %}
+                            <a href="{{ candidature.candidat.cv.url }}" target="_blank" class="btn btn-secondary">
+                                📄 Télécharger le CV
+                            </a>
+                        {% endif %}
+                        <a href="/admin/candidates/candidature/{{ candidature.id }}/change/" class="btn btn-primary">
+                            ✏️ Gérer la candidature
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; color: #888; padding: 2rem;">
+            Aucune candidature reçue pour cette offre pour le moment.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}
+

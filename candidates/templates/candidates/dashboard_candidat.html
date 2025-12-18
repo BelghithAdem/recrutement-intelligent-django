@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mon Dashboard - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-header">👤 Mon Dashboard</h1>
+    <p style="color: #666; font-size: 1.1rem;">
+        Bienvenue, {{ candidat.user.get_full_name|default:candidat.user.email }} !
+    </p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">📊 Mon Profil</h2>
+        <div style="margin-bottom: 1rem;">
+            <p><strong>📍 Ville :</strong> {{ candidat.ville }}</p>
+            <p><strong>💼 Expérience :</strong> {{ candidat.annees_experience }} an(s)</p>
+            <p><strong>🎓 Niveau :</strong> {{ candidat.get_niveau_etude_display }}</p>
+            <p><strong>📋 Type de contrat :</strong> {{ candidat.get_types_contrat_display }}</p>
+        </div>
+        {% if candidat.competences.all %}
+            <div style="margin-top: 1rem;">
+                <strong>💡 Compétences :</strong>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                    {% for competence in candidat.competences.all %}
+                        <span class="badge badge-success">{{ competence.nom }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'candidates:mes_candidatures' %}" class="btn btn-primary">
+                📝 Mes candidatures
+            </a>
+            <a href="{% url 'candidates:modifier_profil' %}" class="btn btn-secondary">
+                ✏️ Modifier profil candidat
+            </a>
+            <a href="{% url 'accounts:modifier_profil' %}" class="btn btn-secondary">
+                👤 Mon compte
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">🎯 Offres Recommandées</h2>
+        {% if offres_recommandees %}
+            <p style="color: #666; margin-bottom: 1rem;">
+                {{ offres_recommandees|length }} offre(s) correspondant à votre profil
+            </p>
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for item in offres_recommandees|slice:":5" %}
+                    <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <h3 style="color: #667eea; font-size: 1.1rem;">{{ item.offre.titre }}</h3>
+                            <span class="badge badge-info">{{ item.score }}%</span>
+                        </div>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            {{ item.offre.entreprise }} - {{ item.offre.ville }}
+                        </p>
+                        <a href="{% url 'recruiters:detail_offre' item.offre.id %}" class="btn btn-primary" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                            Voir l'offre
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if offres_recommandees|length > 5 %}
+                <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-secondary" style="margin-top: 1rem;">
+                    Voir toutes les offres
+                </a>
+            {% endif %}
+        {% else %}
+            <p style="color: #888;">Aucune offre recommandée pour le moment.</p>
+            <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                Découvrir les offres
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if offres_recommandees %}
+    <div class="card">
+        <h2 style="color: #667eea; margin-bottom: 1.5rem;">📋 Toutes les offres recommandées</h2>
+        <div class="grid grid-2">
+            {% for item in offres_recommandees %}
+                <div class="card" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <h3 style="color: #667eea; font-size: 1.2rem;">{{ item.offre.titre }}</h3>
+                        <span class="badge badge-info" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                            {{ item.score }}% Match
+                        </span>
+                    </div>
+                    <p style="color: #666; margin-bottom: 0.5rem;">
+                        <strong>{{ item.offre.entreprise }}</strong> - {{ item.offre.ville }}
+                    </p>
+                    <p style="color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        {{ item.offre.description|truncatewords:20 }}
+                    </p>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                        <span class="badge badge-success">{{ item.offre.get_type_contrat_display }}</span>
+                        {% if item.offre.salaire_min %}
+                            <span class="badge badge-info">{{ item.offre.salaire_min }} - {{ item.offre.salaire_max }} DT</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'recruiters:detail_offre' item.offre.id %}" class="btn btn-primary">
+                        Voir les détails
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+

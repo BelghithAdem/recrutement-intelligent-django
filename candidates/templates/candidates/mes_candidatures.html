@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mes Candidatures - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-header">📋 Mes Candidatures</h1>
+    <p style="color: #666; font-size: 1.1rem;">
+        Suivez l'état de toutes vos candidatures
+    </p>
+</div>
+
+{% if candidatures %}
+    <div>
+        {% for candidature in candidatures %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <div style="flex: 1;">
+                        <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">
+                            {{ candidature.offre.titre }}
+                        </h3>
+                        <p style="color: #666; margin-bottom: 0.5rem;">
+                            <strong>{{ candidature.offre.entreprise }}</strong> - {{ candidature.offre.ville }}
+                        </p>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                        <span class="badge badge-info" style="font-size: 1rem; padding: 0.5rem 1rem; margin-bottom: 0.5rem;">
+                            {{ candidature.score_match }}% Match
+                        </span>
+                        <br>
+                        <span class="badge {% if candidature.statut == 'acceptee' %}badge-success{% elif candidature.statut == 'refusee' %}badge-warning{% else %}badge-info{% endif %}" style="font-size: 0.9rem;">
+                            {{ candidature.get_statut_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <p style="color: #888; margin-bottom: 1rem;">
+                    📅 Candidature envoyée le {{ candidature.date_candidature|date:"d/m/Y à H:i" }}
+                </p>
+                
+                {% if candidature.lettre_motivation %}
+                    <details style="margin-bottom: 1rem;">
+                        <summary style="cursor: pointer; color: #667eea; font-weight: 600;">
+                            Voir ma lettre de motivation
+                        </summary>
+                        <p style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; white-space: pre-line;">
+                            {{ candidature.lettre_motivation }}
+                        </p>
+                    </details>
+                {% endif %}
+                
+                {% if candidature.notes_recruteur %}
+                    <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="color: #856404; font-weight: 600; margin-bottom: 0.5rem;">
+                            💬 Note du recruteur :
+                        </p>
+                        <p style="color: #856404; margin: 0;">{{ candidature.notes_recruteur }}</p>
+                    </div>
+                {% endif %}
+                
+                <a href="{% url 'recruiters:detail_offre' candidature.offre.id %}" class="btn btn-primary">
+                    Voir l'offre
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <p style="color: #888; font-size: 1.1rem; margin-bottom: 1rem;">
+            Vous n'avez pas encore postulé à d'offres
+        </p>
+        <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-primary">
+            Découvrir les offres
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Postuler - {{ offre.titre }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'recruiters:detail_offre' offre.id %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none;">
+    ← Retour à l'offre
+</a>
+
+<div class="card">
+    <h1 class="card-header">🚀 Postuler à cette offre</h1>
+    
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+        <h2 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">{{ offre.titre }}</h2>
+        <p style="color: #666;">{{ offre.entreprise }} - {{ offre.ville }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="lettre_motivation">Lettre de motivation (optionnel)</label>
+            <textarea id="lettre_motivation" name="lettre_motivation" rows="8" placeholder="Expliquez pourquoi cette offre vous intéresse et ce que vous pouvez apporter à l'entreprise..."></textarea>
+        </div>
+        
+        <div style="background: #d1ecf1; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <p style="color: #0c5460; margin: 0;">
+                ℹ️ Votre CV et vos informations de profil seront automatiquement envoyés avec votre candidature.
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">
+                ✅ Confirmer ma candidature
+            </button>
+            <a href="{% url 'recruiters:detail_offre' offre.id %}" class="btn btn-secondary">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

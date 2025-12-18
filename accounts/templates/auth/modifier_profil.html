@@ -1,0 +1,62 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Modifier mon profil - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-header">👤 Modifier mon profil</h1>
+    <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
+        Mettez à jour vos informations personnelles
+    </p>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">Prénom *</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+                <span class="error">{{ form.first_name.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">Nom *</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+                <span class="error">{{ form.last_name.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Adresse email *</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <span class="error">{{ form.email.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Enregistrer les modifications</button>
+            {% if user.candidat %}
+                <a href="{% url 'candidates:dashboard_candidat' %}" class="btn btn-secondary">Annuler</a>
+            {% else %}
+                <a href="{% url 'recruiters:dashboard_recruteur' %}" class="btn btn-secondary">Annuler</a>
+            {% endif %}
+        </div>
+    </form>
+    
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+    
+    <div>
+        <h3 style="color: #667eea; margin-bottom: 1rem;">🔐 Changer le mot de passe</h3>
+        <p style="color: #666; margin-bottom: 1rem;">
+            Vous souhaitez modifier votre mot de passe ?
+        </p>
+        <a href="{% url 'accounts:changer_mot_de_passe' %}" class="btn btn-secondary">
+            Changer mon mot de passe
+        </a>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,100 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Créer mon profil - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-header">{% if editing %}✏️ Modifier votre profil candidat{% else %}👤 Créer votre profil candidat{% endif %}</h1>
+    <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
+        {% if editing %}Modifiez les informations de votre profil{% else %}Complétez votre profil pour commencer à postuler aux offres d'emploi{% endif %}
+    </p>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.telephone.id_for_label }}">📞 Téléphone *</label>
+                {{ form.telephone }}
+                {% if form.telephone.errors %}
+                    <span class="error">{{ form.telephone.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.ville.id_for_label }}">📍 Ville *</label>
+                {{ form.ville }}
+                {% if form.ville.errors %}
+                    <span class="error">{{ form.ville.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.annees_experience.id_for_label }}">💼 Années d'expérience *</label>
+                {{ form.annees_experience }}
+                {% if form.annees_experience.errors %}
+                    <span class="error">{{ form.annees_experience.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.niveau_etude.id_for_label }}">🎓 Niveau d'études *</label>
+                {{ form.niveau_etude }}
+                {% if form.niveau_etude.errors %}
+                    <span class="error">{{ form.niveau_etude.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.types_contrat.id_for_label }}">📋 Type de contrat souhaité *</label>
+            {{ form.types_contrat }}
+            {% if form.types_contrat.errors %}
+                <span class="error">{{ form.types_contrat.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.competences.id_for_label }}">💡 Compétences *</label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                {{ form.competences }}
+            </div>
+            {% if form.competences.errors %}
+                <span class="error">{{ form.competences.errors }}</span>
+            {% endif %}
+            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                Sélectionnez toutes les compétences qui vous correspondent
+            </small>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.cv.id_for_label }}">📄 CV (PDF recommandé)</label>
+            {{ form.cv }}
+            {% if form.cv.errors %}
+                <span class="error">{{ form.cv.errors }}</span>
+            {% endif %}
+            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                Téléchargez votre CV au format PDF (max 5MB)
+            </small>
+        </div>
+        
+        <div style="background: #d1ecf1; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <p style="color: #0c5460; margin: 0;">
+                ℹ️ Vous pourrez compléter votre profil plus tard (photo, bio, salaire souhaité, etc.)
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">
+                {% if editing %}✅ Enregistrer les modifications{% else %}✅ Créer mon profil{% endif %}
+            </button>
+            <a href="{% if editing %}{% url 'candidates:dashboard_candidat' %}{% else %}{% url 'core:home' %}{% endif %}" class="btn btn-secondary">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

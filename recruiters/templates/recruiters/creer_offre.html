@@ -1,0 +1,184 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{% if editing %}Modifier une offre{% else %}Créer une offre{% endif %} - Recrutement Intelligent{% endblock %}
+
+{% block content %}
+<a href="{% url 'recruiters:dashboard_recruteur' %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none;">
+    ← Retour au dashboard
+</a>
+
+<div class="card">
+    <h1 class="card-header">{% if editing %}✏️ Modifier l'offre{% else %}➕ Créer une nouvelle offre{% endif %}</h1>
+    <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
+        {% if editing %}Modifiez les informations de votre offre{% else %}Remplissez le formulaire pour publier une nouvelle offre d'emploi{% endif %}
+    </p>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.titre.id_for_label }}">{{ form.titre.label }}</label>
+                {{ form.titre }}
+                {% if form.titre.errors %}
+                    <span class="error">{{ form.titre.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.entreprise.id_for_label }}">{{ form.entreprise.label }}</label>
+                {{ form.entreprise }}
+                {% if form.entreprise.errors %}
+                    <span class="error">{{ form.entreprise.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.ville.id_for_label }}">{{ form.ville.label }}</label>
+            {{ form.ville }}
+            {% if form.ville.errors %}
+                <span class="error">{{ form.ville.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <span class="error">{{ form.description.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.missions.id_for_label }}">{{ form.missions.label }}</label>
+            {{ form.missions }}
+            {% if form.missions.errors %}
+                <span class="error">{{ form.missions.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.profil_recherche.id_for_label }}">{{ form.profil_recherche.label }}</label>
+            {{ form.profil_recherche }}
+            {% if form.profil_recherche.errors %}
+                <span class="error">{{ form.profil_recherche.errors }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.type_contrat.id_for_label }}">{{ form.type_contrat.label }}</label>
+                {{ form.type_contrat }}
+                {% if form.type_contrat.errors %}
+                    <span class="error">{{ form.type_contrat.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.niveau_etude_min.id_for_label }}">{{ form.niveau_etude_min.label }}</label>
+                {{ form.niveau_etude_min }}
+                {% if form.niveau_etude_min.errors %}
+                    <span class="error">{{ form.niveau_etude_min.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.annees_experience_min.id_for_label }}">{{ form.annees_experience_min.label }}</label>
+                {{ form.annees_experience_min }}
+                {% if form.annees_experience_min.errors %}
+                    <span class="error">{{ form.annees_experience_min.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.annees_experience_max.id_for_label }}">{{ form.annees_experience_max.label }}</label>
+                {{ form.annees_experience_max }}
+                {% if form.annees_experience_max.errors %}
+                    <span class="error">{{ form.annees_experience_max.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.salaire_min.id_for_label }}">{{ form.salaire_min.label }}</label>
+                {{ form.salaire_min }}
+                {% if form.salaire_min.errors %}
+                    <span class="error">{{ form.salaire_min.errors }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.salaire_max.id_for_label }}">{{ form.salaire_max.label }}</label>
+                {{ form.salaire_max }}
+                {% if form.salaire_max.errors %}
+                    <span class="error">{{ form.salaire_max.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.competences_requises.id_for_label }}">{{ form.competences_requises.label }}</label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; max-height: 300px; overflow-y: auto; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                {{ form.competences_requises }}
+            </div>
+            {% if form.competences_requises.errors %}
+                <span class="error">{{ form.competences_requises.errors }}</span>
+            {% endif %}
+            <small style="color: #666; display: block; margin-top: 0.5rem;">
+                {{ form.competences_requises.help_text }}
+            </small>
+        </div>
+        
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="{{ form.date_limite.id_for_label }}">{{ form.date_limite.label }}</label>
+                {{ form.date_limite }}
+                {% if form.date_limite.errors %}
+                    <span class="error">{{ form.date_limite.errors }}</span>
+                {% endif %}
+                <small style="color: #666; display: block; margin-top: 0.5rem;">
+                    {{ form.date_limite.help_text }}
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    {{ form.active }}
+                    <span>{{ form.active.label }}</span>
+                </label>
+                {% if form.active.errors %}
+                    <span class="error">{{ form.active.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">
+                {% if editing %}✅ Enregistrer les modifications{% else %}✅ Publier l'offre{% endif %}
+            </button>
+            <a href="{% url 'recruiters:dashboard_recruteur' %}" class="btn btn-secondary">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+    
+    input[type="checkbox"] {
+        width: auto;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
