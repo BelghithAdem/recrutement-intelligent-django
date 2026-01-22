@@ -11,8 +11,11 @@ class CandidatForm(forms.ModelForm):
             'annees_experience',
             'niveau_etude',
             'types_contrat',
-            'competences',
             'cv',
+            'photo',
+            'bio',
+            'salaire_min',
+            'disponibilite',
         ]
         widgets = {
             'telephone': forms.TextInput(attrs={
@@ -34,12 +37,28 @@ class CandidatForm(forms.ModelForm):
             'types_contrat': forms.Select(attrs={
                 'class': 'form-control'
             }),
-            'competences': forms.CheckboxSelectMultiple(attrs={
-                'class': 'form-check-input'
-            }),
             'cv': forms.FileInput(attrs={
                 'class': 'form-control',
                 'accept': '.pdf,.doc,.docx'
+            }),
+            'photo': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*'
+            }),
+            'bio': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Parlez-nous de vous, de vos expériences, de vos objectifs professionnels...'
+            }),
+            'salaire_min': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'step': '0.01',
+                'placeholder': 'Ex: 1500.00'
+            }),
+            'disponibilite': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
             }),
         }
         labels = {
@@ -48,20 +67,29 @@ class CandidatForm(forms.ModelForm):
             'annees_experience': 'Années d\'expérience',
             'niveau_etude': 'Niveau d\'études',
             'types_contrat': 'Type de contrat souhaité',
-            'competences': 'Compétences',
             'cv': 'CV (PDF recommandé)',
+            'photo': 'Photo de profil',
+            'bio': 'Biographie / À propos de moi',
+            'salaire_min': 'Salaire minimum souhaité (TND)',
+            'disponibilite': 'Date de disponibilité',
         }
         help_texts = {
-            'competences': 'Sélectionnez toutes les compétences qui vous correspondent',
-            'cv': 'Téléchargez votre CV au format PDF (max 5MB)',
+            'cv': 'Téléchargez votre CV au format PDF (max 5MB). Les compétences seront extraites automatiquement depuis votre CV.',
+            'photo': 'Photo de profil (format JPG, PNG - max 2MB)',
+            'bio': 'Décrivez votre parcours, vos compétences et vos objectifs professionnels',
+            'salaire_min': 'Salaire minimum que vous souhaitez (optionnel)',
+            'disponibilite': 'Date à partir de laquelle vous êtes disponible (optionnel)',
         }
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Make competences queryset available
-        self.fields['competences'].queryset = Competence.objects.all().order_by('categorie', 'nom')
+        # Make some fields optional
+        self.fields['cv'].required = False
+        self.fields['photo'].required = False
+        self.fields['bio'].required = False
+        self.fields['salaire_min'].required = False
+        self.fields['disponibilite'].required = False
         # Add CSS classes to all fields
         for field_name, field in self.fields.items():
-            if field_name != 'competences':
-                field.widget.attrs.update({'class': 'form-control'})
+            field.widget.attrs.update({'class': 'form-control'})
 

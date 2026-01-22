@@ -2,8 +2,233 @@
 
 {% block title %}Candidatures - {{ offre.titre }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+    
+    .stat-card.total {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .stat-card.acceptees {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+    
+    .stat-card.refusees {
+        background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+        color: white;
+    }
+    
+    .stat-card.en-attente {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        color: white;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .candidature-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        background: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .candidature-card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .candidature-card.high-score {
+        border-color: #28a745;
+    }
+    
+    .candidature-card.medium-score {
+        border-color: #ffc107;
+    }
+    
+    .score-badge {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+    
+    .score-badge.high {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+    
+    .score-badge.medium {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+    
+    .score-badge.low {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .status-badge.acceptee {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-badge.refusee {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-badge.en-attente {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-badge.vue {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .status-badge.retenue {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-badge.entretien {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+    
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-accept {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-accept:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+    
+    .btn-refuse {
+        background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+    
+    .btn-refuse:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+    
+    .btn-secondary-custom {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary-custom:hover {
+        background: #5a6268;
+    }
+    
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .status-select {
+        padding: 0.5rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .status-select:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .competences-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .competence-badge {
+        padding: 0.4rem 0.8rem;
+        background: #d4edda;
+        color: #155724;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<a href="{% url 'recruiters:dashboard_recruteur' %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none;">
+<a href="{% url 'recruiters:dashboard_recruteur' %}" style="display: inline-block; margin-bottom: 1rem; color: #667eea; text-decoration: none; font-weight: 600;">
     ← Retour au dashboard
 </a>
 
@@ -13,8 +238,27 @@
         {{ offre.entreprise }} - {{ offre.ville }}
     </p>
     <p style="color: #888; margin-top: 0.5rem;">
-        📅 Publié le {{ offre.date_creation|date:"d/m/Y" }} | 👥 {{ candidatures.count }} candidature(s)
+        📅 Publié le {{ offre.date_creation|date:"d/m/Y" }}
     </p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card total">
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total candidatures</div>
+    </div>
+    <div class="stat-card acceptees">
+        <div class="stat-value">{{ acceptees }}</div>
+        <div class="stat-label">Acceptées</div>
+    </div>
+    <div class="stat-card refusees">
+        <div class="stat-value">{{ refusees }}</div>
+        <div class="stat-label">Refusées</div>
+    </div>
+    <div class="stat-card en-attente">
+        <div class="stat-value">{{ en_attente }}</div>
+        <div class="stat-label">En attente</div>
+    </div>
 </div>
 
 <div class="card">
@@ -23,81 +267,108 @@
     {% if candidatures %}
         <div>
             {% for candidature in candidatures %}
-                <div style="border: 2px solid {% if candidature.score_match >= 70 %}#28a745{% elif candidature.score_match >= 50 %}#ffc107{% else %}#e0e0e0{% endif %}; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
-                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
-                        <div style="flex: 1;">
-                            <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">
+                <div class="candidature-card {% if candidature.score_match >= 70 %}high-score{% elif candidature.score_match >= 50 %}medium-score{% endif %}">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <h3 style="color: #667eea; font-size: 1.5rem; margin-bottom: 0.75rem; font-weight: 700;">
                                 {{ candidature.candidat.user.get_full_name|default:candidature.candidat.user.username }}
                             </h3>
-                            <p style="color: #666; margin-bottom: 0.5rem;">
+                            <p style="color: #666; margin-bottom: 0.5rem; font-size: 1rem;">
                                 📧 {{ candidature.candidat.user.email }}
                             </p>
-                            <p style="color: #666;">
+                            <p style="color: #666; margin-bottom: 0.5rem;">
                                 📞 {{ candidature.candidat.telephone }} | 📍 {{ candidature.candidat.ville }}
                             </p>
                         </div>
                         
                         <div style="text-align: right;">
-                            <div style="background: {% if candidature.score_match >= 70 %}#28a745{% elif candidature.score_match >= 50 %}#ffc107{% else %}#6c757d{% endif %}; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                            <div class="score-badge {% if candidature.score_match >= 70 %}high{% elif candidature.score_match >= 50 %}medium{% else %}low{% endif %}">
                                 {{ candidature.score_match }}%
                             </div>
-                            <span class="badge {% if candidature.statut == 'acceptee' %}badge-success{% elif candidature.statut == 'refusee' %}badge-warning{% else %}badge-info{% endif %}">
-                                {{ candidature.get_statut_display }}
-                            </span>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="status-badge {{ candidature.statut }}">
+                                    {{ candidature.get_statut_display }}
+                                </span>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="grid grid-2" style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                    <div class="grid grid-2" style="margin-bottom: 1.5rem; padding: 1.25rem; background: #f8f9fa; border-radius: 12px; gap: 1rem;">
                         <div>
-                            <p style="margin-bottom: 0.5rem;"><strong>⏰ Expérience :</strong> {{ candidature.candidat.annees_experience }} ans</p>
-                            <p style="margin-bottom: 0.5rem;"><strong>🎓 Niveau :</strong> {{ candidature.candidat.get_niveau_etude_display }}</p>
+                            <p style="margin-bottom: 0.75rem; color: #333;"><strong>⏰ Expérience :</strong> {{ candidature.candidat.annees_experience }} ans</p>
+                            <p style="margin-bottom: 0.75rem; color: #333;"><strong>🎓 Niveau :</strong> {{ candidature.candidat.get_niveau_etude_display }}</p>
                         </div>
                         <div>
-                            <p style="margin-bottom: 0.5rem;"><strong>💼 Type contrat :</strong> {{ candidature.candidat.get_types_contrat_display }}</p>
-                            <p style="margin-bottom: 0.5rem;"><strong>📅 Candidature :</strong> {{ candidature.date_candidature|date:"d/m/Y" }}</p>
+                            <p style="margin-bottom: 0.75rem; color: #333;"><strong>💼 Type contrat :</strong> {{ candidature.candidat.get_types_contrat_display }}</p>
+                            <p style="margin-bottom: 0.75rem; color: #333;"><strong>📅 Candidature :</strong> {{ candidature.date_candidature|date:"d/m/Y à H:i" }}</p>
                         </div>
                     </div>
                     
                     {% if candidature.candidat.competences.all %}
-                        <div style="margin-bottom: 1rem;">
-                            <strong style="color: #667eea;">💡 Compétences :</strong>
-                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                        <div style="margin-bottom: 1.5rem;">
+                            <strong style="color: #667eea; font-size: 1.1rem;">💡 Compétences :</strong>
+                            <div class="competences-list">
                                 {% for comp in candidature.candidat.competences.all %}
-                                    <span class="badge badge-success">{{ comp.nom }}</span>
+                                    <span class="competence-badge">{{ comp.nom }}</span>
                                 {% endfor %}
                             </div>
                         </div>
                     {% endif %}
                     
                     {% if candidature.lettre_motivation %}
-                        <details style="margin-bottom: 1rem;">
-                            <summary style="cursor: pointer; color: #667eea; font-weight: 600;">
+                        <details style="margin-bottom: 1.5rem;">
+                            <summary style="cursor: pointer; color: #667eea; font-weight: 600; font-size: 1.05rem; padding: 0.5rem;">
                                 📝 Voir la lettre de motivation
                             </summary>
-                            <p style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; white-space: pre-line; border: 1px solid #e0e0e0;">
+                            <div style="margin-top: 1rem; padding: 1.5rem; background: white; border-radius: 12px; white-space: pre-line; border: 2px solid #e0e0e0; line-height: 1.8;">
                                 {{ candidature.lettre_motivation }}
-                            </p>
+                            </div>
                         </details>
                     {% endif %}
                     
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <div class="action-buttons">
                         {% if candidature.candidat.cv %}
-                            <a href="{{ candidature.candidat.cv.url }}" target="_blank" class="btn btn-secondary">
+                            <a href="{{ candidature.candidat.cv.url }}" target="_blank" class="btn-action btn-primary-custom">
                                 📄 Télécharger le CV
                             </a>
                         {% endif %}
-                        <a href="/admin/candidates/candidature/{{ candidature.id }}/change/" class="btn btn-primary">
-                            ✏️ Gérer la candidature
-                        </a>
+                        
+                        {% if candidature.statut != 'acceptee' %}
+                            <a href="{% url 'recruiters:accepter_candidature' candidature.id %}" 
+                               class="btn-action btn-accept"
+                               onclick="return confirm('Êtes-vous sûr de vouloir accepter cette candidature ?');">
+                                ✅ Accepter
+                            </a>
+                        {% endif %}
+                        
+                        {% if candidature.statut != 'refusee' %}
+                            <a href="{% url 'recruiters:refuser_candidature' candidature.id %}" 
+                               class="btn-action btn-refuse"
+                               onclick="return confirm('Êtes-vous sûr de vouloir refuser cette candidature ?');">
+                                ❌ Refuser
+                            </a>
+                        {% endif %}
+                        
+                        <form method="post" action="{% url 'recruiters:changer_statut_candidature' candidature.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <select name="statut" class="status-select" onchange="this.form.submit()" style="padding: 0.75rem 1rem;">
+                                <option value="en_attente" {% if candidature.statut == 'en_attente' %}selected{% endif %}>En attente</option>
+                                <option value="vue" {% if candidature.statut == 'vue' %}selected{% endif %}>Vue</option>
+                                <option value="retenue" {% if candidature.statut == 'retenue' %}selected{% endif %}>Retenue</option>
+                                <option value="entretien" {% if candidature.statut == 'entretien' %}selected{% endif %}>Entretien</option>
+                                <option value="acceptee" {% if candidature.statut == 'acceptee' %}selected{% endif %}>Acceptée</option>
+                                <option value="refusee" {% if candidature.statut == 'refusee' %}selected{% endif %}>Refusée</option>
+                            </select>
+                        </form>
                     </div>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        <p style="text-align: center; color: #888; padding: 2rem;">
-            Aucune candidature reçue pour cette offre pour le moment.
-        </p>
+        <div style="text-align: center; padding: 3rem; color: #888;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
+            <p style="font-size: 1.2rem;">Aucune candidature reçue pour cette offre pour le moment.</p>
+        </div>
     {% endif %}
 </div>
 {% endblock %}
-

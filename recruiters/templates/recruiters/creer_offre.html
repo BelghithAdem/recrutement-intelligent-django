@@ -121,15 +121,27 @@
         </div>
         
         <div class="form-group">
-            <label for="{{ form.competences_requises.id_for_label }}">{{ form.competences_requises.label }}</label>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; max-height: 300px; overflow-y: auto; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
-                {{ form.competences_requises }}
+            <label for="competences-input">💡 Compétences requises</label>
+            <div class="skills-input-container" 
+                 id="skills-container"
+                 data-initial-skills="{% if editing and offre %}{% for competence in offre.competences_requises.all %}{{ competence.nom|escapejs }}{% if not forloop.last %},{% endif %}{% endfor %}{% endif %}">
+                <div class="skills-tags-container" id="skills-tags-container">
+                    <!-- Les tags seront ajoutés ici dynamiquement -->
+                </div>
+                <input 
+                    type="text" 
+                    id="competences-input" 
+                    class="form-control skills-input" 
+                    placeholder="Tapez une compétence et appuyez sur Entrée..."
+                    autocomplete="off"
+                />
             </div>
-            {% if form.competences_requises.errors %}
-                <span class="error">{{ form.competences_requises.errors }}</span>
+            {{ form.competences_text }}
+            {% if form.competences_text.errors %}
+                <span class="error">{{ form.competences_text.errors }}</span>
             {% endif %}
             <small style="color: #666; display: block; margin-top: 0.5rem;">
-                {{ form.competences_requises.help_text }}
+                💡 Tapez les compétences et appuyez sur Entrée pour les ajouter. Cliquez sur ✕ pour supprimer.
             </small>
         </div>
         
@@ -179,6 +191,279 @@
         width: auto;
         margin-right: 0.5rem;
     }
+    
+    /* Skills Input Container */
+    .skills-input-container {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 0.75rem;
+        background: #fff;
+        transition: all 0.3s ease;
+        min-height: 60px;
+    }
+    
+    .skills-input-container:focus-within {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .skills-tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        min-height: 32px;
+    }
+    
+    .skill-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .skill-tag-remove {
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        padding: 0;
+        line-height: 1;
+    }
+    
+    .skill-tag-remove:hover {
+        background: rgba(255, 255, 255, 0.5);
+        transform: scale(1.1);
+    }
+    
+    .skills-input {
+        border: none;
+        outline: none;
+        width: 100%;
+        font-size: 1rem;
+        padding: 0.5rem;
+        background: transparent;
+    }
+    
+    .skills-input::placeholder {
+        color: #999;
+    }
+    
+    /* Amélioration générale du formulaire */
+    .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .card-header {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .grid {
+        display: grid;
+        gap: 1rem;
+    }
+    
+    .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (max-width: 768px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+        background: #f0f0f0;
+        color: #333;
+    }
+    
+    .btn-secondary:hover {
+        background: #e0e0e0;
+    }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const skillsInput = document.getElementById('competences-input');
+    const skillsTagsContainer = document.getElementById('skills-tags-container');
+    const hiddenInput = document.getElementById('id_competences_text');
+    const skillsContainer = document.getElementById('skills-container');
+    let skills = [];
+    
+    // Charger les compétences existantes si on modifie une offre
+    const initialSkills = skillsContainer.getAttribute('data-initial-skills');
+    if (initialSkills && initialSkills.trim()) {
+        skills = initialSkills.split(',').map(s => s.trim()).filter(s => s);
+        updateSkillsDisplay();
+        updateHiddenInput();
+    }
+    
+    // Fonction pour ajouter une compétence
+    function addSkill(skillName) {
+        const trimmed = skillName.trim();
+        if (trimmed && !skills.includes(trimmed)) {
+            skills.push(trimmed);
+            updateSkillsDisplay();
+            updateHiddenInput();
+        }
+    }
+    
+    // Fonction pour supprimer une compétence
+    function removeSkill(skillName) {
+        skills = skills.filter(skill => skill !== skillName);
+        updateSkillsDisplay();
+        updateHiddenInput();
+    }
+    
+    // Fonction pour mettre à jour l'affichage des tags
+    function updateSkillsDisplay() {
+        skillsTagsContainer.innerHTML = '';
+        skills.forEach((skill, index) => {
+            const tag = document.createElement('div');
+            tag.className = 'skill-tag';
+            
+            const span = document.createElement('span');
+            span.textContent = skill;
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'skill-tag-remove';
+            removeBtn.textContent = '✕';
+            removeBtn.addEventListener('click', function() {
+                removeSkill(skill);
+            });
+            
+            tag.appendChild(span);
+            tag.appendChild(removeBtn);
+            skillsTagsContainer.appendChild(tag);
+        });
+    }
+    
+    // Fonction pour mettre à jour le champ caché
+    function updateHiddenInput() {
+        hiddenInput.value = skills.join(',');
+    }
+    
+    // Gérer l'ajout avec Entrée
+    skillsInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const value = skillsInput.value;
+            if (value.trim()) {
+                addSkill(value);
+                skillsInput.value = '';
+            }
+        }
+    });
+    
+    // Gérer l'ajout avec virgule
+    skillsInput.addEventListener('keyup', function(e) {
+        if (e.key === ',' || e.key === ';') {
+            const value = skillsInput.value;
+            if (value.trim()) {
+                const skillsToAdd = value.split(/[,;]/).map(s => s.trim()).filter(s => s);
+                skillsToAdd.forEach(skill => addSkill(skill));
+                skillsInput.value = '';
+            }
+        }
+    });
+});
+</script>
 {% endblock %}
 

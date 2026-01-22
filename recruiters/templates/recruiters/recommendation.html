@@ -1,0 +1,519 @@
+{% extends 'core/base.html' %}
+
+{% block title %}💡 Recommendation - Analyse de CV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recommendation-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+    
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+    
+    .recommendation-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .form-section {
+        margin-bottom: 2rem;
+    }
+    
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-section h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+    
+    .offre-select {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .offre-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .file-upload-area {
+        border: 3px dashed #e0e0e0;
+        border-radius: 12px;
+        padding: 3rem;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+    
+    .file-upload-area.dragover {
+        border-color: #667eea;
+        background: #e8f0fe;
+    }
+    
+    .file-upload-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .file-upload-text {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-upload-hint {
+        font-size: 0.9rem;
+        color: #999;
+    }
+    
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        cursor: pointer;
+    }
+    
+    .selected-file {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #e8f0fe;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+    
+    .selected-file-icon {
+        font-size: 2rem;
+    }
+    
+    .selected-file-info {
+        flex: 1;
+    }
+    
+    .selected-file-name {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .selected-file-size {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .btn-analyze {
+        width: 100%;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-analyze:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-analyze:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Results Section */
+    .results-section {
+        margin-top: 2rem;
+    }
+    
+    .score-display {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        color: white;
+        margin-bottom: 2rem;
+    }
+    
+    .score-label {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    
+    .score-value {
+        font-size: 4rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .score-bar-container {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+    
+    .score-bar {
+        height: 100%;
+        background: white;
+        transition: width 1s ease;
+        border-radius: 6px;
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .result-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .result-card h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .skill-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .skill-badge.common {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .skill-badge.missing {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .skill-badge.cv {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #999;
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .offre-info {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .offre-info h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+    
+    .offre-info p {
+        color: #666;
+        margin: 0.25rem 0;
+    }
+    
+    @media (max-width: 768px) {
+        .recommendation-container {
+            margin: 1rem auto;
+            padding: 0 15px;
+        }
+        
+        .page-header h1 {
+            font-size: 2rem;
+        }
+        
+        .recommendation-card {
+            padding: 1.5rem;
+        }
+        
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recommendation-container">
+    <div class="page-header">
+        <h1>💡 Recommendation & Analyse de CV</h1>
+        <p>Analysez la compatibilité d'un CV avec vos offres d'emploi</p>
+    </div>
+    
+    <div class="recommendation-card">
+        <form method="post" enctype="multipart/form-data" id="recommendationForm">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2>📋 Étape 1 : Choisir une offre</h2>
+                <div class="form-group">
+                    <label for="offre_id">Sélectionnez l'offre à analyser *</label>
+                    <select name="offre_id" id="offre_id" class="offre-select" required>
+                        <option value="">-- Sélectionnez une offre --</option>
+                        {% for offre in mes_offres %}
+                            <option value="{{ offre.id }}" {% if result and result.offre.id == offre.id %}selected{% endif %}>
+                                {{ offre.titre }} - {{ offre.entreprise }} ({{ offre.ville }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                {% if not mes_offres %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Vous n'avez aucune offre active. <a href="{% url 'recruiters:creer_offre' %}">Créer une offre</a></p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-section">
+                <h2>📄 Étape 2 : Télécharger le CV</h2>
+                <div class="form-group">
+                    <label>CV du candidat (PDF recommandé) *</label>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <div class="file-upload-icon">📄</div>
+                        <div class="file-upload-text">Glissez-déposez votre fichier ici</div>
+                        <div class="file-upload-hint">ou cliquez pour sélectionner un fichier</div>
+                        <input type="file" name="cv" id="cv" class="file-input" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <div id="selectedFile" class="selected-file" style="display: none;">
+                        <div class="selected-file-icon">📎</div>
+                        <div class="selected-file-info">
+                            <div class="selected-file-name" id="fileName"></div>
+                            <div class="selected-file-size" id="fileSize"></div>
+                        </div>
+                        <button type="button" onclick="clearFile()" style="background: none; border: none; color: #dc3545; cursor: pointer; font-size: 1.5rem;">✕</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-analyze" {% if not mes_offres %}disabled{% endif %}>
+                <span>🔍</span>
+                <span>Analyser le CV</span>
+            </button>
+        </form>
+    </div>
+    
+    {% if result %}
+    <div class="recommendation-card results-section">
+        <div class="offre-info">
+            <h3>{{ result.offre.titre }}</h3>
+            <p><strong>Entreprise:</strong> {{ result.offre.entreprise }}</p>
+            <p><strong>Localisation:</strong> {{ result.offre.ville }}</p>
+            <p><strong>CV analysé:</strong> {{ result.cv_filename }}</p>
+        </div>
+        
+        <div class="score-display">
+            <div class="score-label">Score de Matching</div>
+            <div class="score-value" id="scoreValue">{{ result.score_match }}%</div>
+            <div class="score-bar-container">
+                <div class="score-bar" id="scoreBar" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <div class="results-grid">
+            <div class="result-card">
+                <h3>✅ Compétences correspondantes</h3>
+                <div class="skills-list">
+                    {% if result.competences_communes %}
+                        {% for skill in result.competences_communes %}
+                            <span class="skill-badge common">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #999; font-style: italic;">Aucune compétence correspondante trouvée</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h3>❌ Compétences manquantes</h3>
+                <div class="skills-list">
+                    {% if result.competences_manquantes %}
+                        {% for skill in result.competences_manquantes %}
+                            <span class="skill-badge missing">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #28a745; font-weight: 600;">Toutes les compétences requises sont présentes ! 🎉</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h3>📝 Compétences extraites du CV</h3>
+                <div class="skills-list">
+                    {% for skill in result.cv_skills %}
+                        <span class="skill-badge cv">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('cv');
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const selectedFile = document.getElementById('selectedFile');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    
+    // File input change
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            displaySelectedFile(e.target.files[0]);
+        }
+    });
+    
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        fileUploadArea.classList.add('dragover');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', function() {
+        fileUploadArea.classList.remove('dragover');
+    });
+    
+    fileUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        fileUploadArea.classList.remove('dragover');
+        
+        if (e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            displaySelectedFile(e.dataTransfer.files[0]);
+        }
+    });
+    
+    function displaySelectedFile(file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        selectedFile.style.display = 'flex';
+    }
+    
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+    
+    window.clearFile = function() {
+        fileInput.value = '';
+        selectedFile.style.display = 'none';
+    };
+    
+    // Animate score bar
+    {% if result %}
+    setTimeout(function() {
+        const scoreBar = document.getElementById('scoreBar');
+        const score = {{ result.score_match }};
+        scoreBar.style.width = score + '%';
+    }, 300);
+    {% endif %}
+});
+</script>
+{% endblock %}

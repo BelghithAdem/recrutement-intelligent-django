@@ -1,94 +1,269 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Créer mon profil - Recrutement Intelligent{% endblock %}
+{% block title %}{% if editing %}Modifier mon CV{% else %}Compléter mon CV{% endif %} - Recrutement Intelligent{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resume-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .resume-section:last-child {
+        border-bottom: none;
+    }
+    
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-icon {
+        font-size: 1.5rem;
+    }
+    
+    .photo-preview {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #667eea;
+        margin-top: 1rem;
+        display: block;
+    }
+    
+    .cv-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: inline-block;
+    }
+    
+    .cv-preview a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .cv-preview a:hover {
+        text-decoration: underline;
+    }
+    
+    .form-section-info {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .required-field {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="card">
-    <h1 class="card-header">{% if editing %}✏️ Modifier votre profil candidat{% else %}👤 Créer votre profil candidat{% endif %}</h1>
+    <h1 class="card-header">{% if editing %}✏️ Modifier mon CV{% else %}📝 Compléter mon CV{% endif %}</h1>
     <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
-        {% if editing %}Modifiez les informations de votre profil{% else %}Complétez votre profil pour commencer à postuler aux offres d'emploi{% endif %}
+        {% if editing %}Mettez à jour les informations de votre CV pour améliorer votre visibilité auprès des recruteurs{% else %}Remplissez votre CV pour commencer à postuler aux offres d'emploi{% endif %}
     </p>
     
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         
-        <div class="grid grid-2">
-            <div class="form-group">
-                <label for="{{ form.telephone.id_for_label }}">📞 Téléphone *</label>
-                {{ form.telephone }}
-                {% if form.telephone.errors %}
-                    <span class="error">{{ form.telephone.errors }}</span>
-                {% endif %}
+        <!-- Section 1: Informations personnelles -->
+        <div class="resume-section">
+            <h2 class="section-title">
+                <span class="section-icon">👤</span>
+                Informations personnelles
+            </h2>
+            
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="{{ form.telephone.id_for_label }}">
+                        Téléphone <span class="required-field">*</span>
+                    </label>
+                    {{ form.telephone }}
+                    {% if form.telephone.errors %}
+                        <span class="error">{{ form.telephone.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.ville.id_for_label }}">
+                        Ville <span class="required-field">*</span>
+                    </label>
+                    {{ form.ville }}
+                    {% if form.ville.errors %}
+                        <span class="error">{{ form.ville.errors }}</span>
+                    {% endif %}
+                </div>
             </div>
             
             <div class="form-group">
-                <label for="{{ form.ville.id_for_label }}">📍 Ville *</label>
-                {{ form.ville }}
-                {% if form.ville.errors %}
-                    <span class="error">{{ form.ville.errors }}</span>
+                <label for="{{ form.photo.id_for_label }}">Photo de profil</label>
+                {{ form.photo }}
+                {% if form.photo.errors %}
+                    <span class="error">{{ form.photo.errors }}</span>
                 {% endif %}
+                {% if editing and form.instance.photo %}
+                    <img src="{{ form.instance.photo.url }}" alt="Photo actuelle" class="photo-preview">
+                {% endif %}
+                <div class="form-section-info">
+                    {{ form.photo.help_text }}
+                </div>
             </div>
         </div>
         
-        <div class="grid grid-2">
-            <div class="form-group">
-                <label for="{{ form.annees_experience.id_for_label }}">💼 Années d'expérience *</label>
-                {{ form.annees_experience }}
-                {% if form.annees_experience.errors %}
-                    <span class="error">{{ form.annees_experience.errors }}</span>
-                {% endif %}
+        <!-- Section 2: Parcours professionnel -->
+        <div class="resume-section">
+            <h2 class="section-title">
+                <span class="section-icon">💼</span>
+                Parcours professionnel
+            </h2>
+            
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="{{ form.annees_experience.id_for_label }}">
+                        Années d'expérience <span class="required-field">*</span>
+                    </label>
+                    {{ form.annees_experience }}
+                    {% if form.annees_experience.errors %}
+                        <span class="error">{{ form.annees_experience.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.niveau_etude.id_for_label }}">
+                        Niveau d'études <span class="required-field">*</span>
+                    </label>
+                    {{ form.niveau_etude }}
+                    {% if form.niveau_etude.errors %}
+                        <span class="error">{{ form.niveau_etude.errors }}</span>
+                    {% endif %}
+                </div>
             </div>
             
             <div class="form-group">
-                <label for="{{ form.niveau_etude.id_for_label }}">🎓 Niveau d'études *</label>
-                {{ form.niveau_etude }}
-                {% if form.niveau_etude.errors %}
-                    <span class="error">{{ form.niveau_etude.errors }}</span>
+                <label for="{{ form.bio.id_for_label }}">Biographie / À propos de moi</label>
+                {{ form.bio }}
+                {% if form.bio.errors %}
+                    <span class="error">{{ form.bio.errors }}</span>
+                {% endif %}
+                <div class="form-section-info">
+                    {{ form.bio.help_text }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 3: Compétences -->
+        <div class="resume-section">
+            <h2 class="section-title">
+                <span class="section-icon">💡</span>
+                Compétences
+            </h2>
+            
+            <div class="form-group">
+                {% if editing and form.instance.competences.all %}
+                    <label>Compétences extraites depuis votre CV</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; min-height: 50px;">
+                        {% for competence in form.instance.competences.all %}
+                            <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.5rem 0.75rem;">{{ competence.nom }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="form-section-info" style="margin-top: 0.5rem;">
+                        💡 Les compétences sont extraites automatiquement depuis votre CV. Téléchargez un nouveau CV ci-dessous pour mettre à jour vos compétences.
+                    </div>
+                {% else %}
+                    <div style="padding: 1rem; background: #e7f3ff; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <p style="margin: 0; color: #0c5460;">
+                            <strong>💡 Information :</strong> Les compétences seront extraites automatiquement depuis votre CV une fois que vous l'aurez téléchargé dans la section "Documents" ci-dessous. Vous n'avez pas besoin de les sélectionner manuellement.
+                        </p>
+                    </div>
                 {% endif %}
             </div>
         </div>
         
-        <div class="form-group">
-            <label for="{{ form.types_contrat.id_for_label }}">📋 Type de contrat souhaité *</label>
-            {{ form.types_contrat }}
-            {% if form.types_contrat.errors %}
-                <span class="error">{{ form.types_contrat.errors }}</span>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.competences.id_for_label }}">💡 Compétences *</label>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
-                {{ form.competences }}
+        <!-- Section 4: Préférences -->
+        <div class="resume-section">
+            <h2 class="section-title">
+                <span class="section-icon">🎯</span>
+                Préférences professionnelles
+            </h2>
+            
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="{{ form.types_contrat.id_for_label }}">
+                        Type de contrat souhaité <span class="required-field">*</span>
+                    </label>
+                    {{ form.types_contrat }}
+                    {% if form.types_contrat.errors %}
+                        <span class="error">{{ form.types_contrat.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.salaire_min.id_for_label }}">Salaire minimum souhaité (TND)</label>
+                    {{ form.salaire_min }}
+                    {% if form.salaire_min.errors %}
+                        <span class="error">{{ form.salaire_min.errors }}</span>
+                    {% endif %}
+                    <div class="form-section-info">
+                        {{ form.salaire_min.help_text }}
+                    </div>
+                </div>
             </div>
-            {% if form.competences.errors %}
-                <span class="error">{{ form.competences.errors }}</span>
-            {% endif %}
-            <small style="color: #666; display: block; margin-top: 0.5rem;">
-                Sélectionnez toutes les compétences qui vous correspondent
-            </small>
+            
+            <div class="form-group">
+                <label for="{{ form.disponibilite.id_for_label }}">Date de disponibilité</label>
+                {{ form.disponibilite }}
+                {% if form.disponibilite.errors %}
+                    <span class="error">{{ form.disponibilite.errors }}</span>
+                {% endif %}
+                <div class="form-section-info">
+                    {{ form.disponibilite.help_text }}
+                </div>
+            </div>
         </div>
         
-        <div class="form-group">
-            <label for="{{ form.cv.id_for_label }}">📄 CV (PDF recommandé)</label>
-            {{ form.cv }}
-            {% if form.cv.errors %}
-                <span class="error">{{ form.cv.errors }}</span>
-            {% endif %}
-            <small style="color: #666; display: block; margin-top: 0.5rem;">
-                Téléchargez votre CV au format PDF (max 5MB)
-            </small>
+        <!-- Section 5: Documents -->
+        <div class="resume-section">
+            <h2 class="section-title">
+                <span class="section-icon">📄</span>
+                Documents
+            </h2>
+            
+            <div class="form-group">
+                <label for="{{ form.cv.id_for_label }}">CV (PDF recommandé)</label>
+                {{ form.cv }}
+                {% if form.cv.errors %}
+                    <span class="error">{{ form.cv.errors }}</span>
+                {% endif %}
+                {% if editing and form.instance.cv %}
+                    <div class="cv-preview">
+                        <strong>CV actuel :</strong> 
+                        <a href="{{ form.instance.cv.url }}" target="_blank">📄 Voir le CV</a>
+                    </div>
+                {% endif %}
+                <div class="form-section-info">
+                    {{ form.cv.help_text }}
+                </div>
+            </div>
         </div>
         
-        <div style="background: #d1ecf1; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
-            <p style="color: #0c5460; margin: 0;">
-                ℹ️ Vous pourrez compléter votre profil plus tard (photo, bio, salaire souhaité, etc.)
-            </p>
-        </div>
-        
-        <div style="display: flex; gap: 1rem;">
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
             <button type="submit" class="btn btn-primary">
-                {% if editing %}✅ Enregistrer les modifications{% else %}✅ Créer mon profil{% endif %}
+                {% if editing %}✅ Enregistrer les modifications{% else %}✅ Créer mon CV{% endif %}
             </button>
             <a href="{% if editing %}{% url 'candidates:dashboard_candidat' %}{% else %}{% url 'core:home' %}{% endif %}" class="btn btn-secondary">
                 Annuler

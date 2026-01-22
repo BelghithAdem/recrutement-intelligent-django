@@ -41,6 +41,7 @@ class Candidat(models.Model):
     # Fichiers
     cv = models.FileField(upload_to='cvs/', blank=True, null=True)
     photo = models.ImageField(upload_to='photos/', blank=True, null=True)
+    photo_google = models.URLField(blank=True, null=True, help_text="URL de la photo de profil Google")
     
     # Compétences
     competences = models.ManyToManyField(Competence, related_name='candidats')

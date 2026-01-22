@@ -2,67 +2,250 @@
 
 {% block title %}Mes Candidatures - Recrutement Intelligent{% endblock %}
 
+{% block extra_css %}
+<style>
+    .match-score-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: white;
+        margin: 0 auto;
+        position: relative;
+    }
+    
+    .match-score-excellent {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+    
+    .match-score-good {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    }
+    
+    .match-score-medium {
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    }
+    
+    .match-score-low {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+    
+    .match-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .match-detail-item {
+        text-align: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .match-detail-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    
+    .match-detail-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    
+    .competences-section {
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .competences-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
+    
+    .competence-match {
+        padding: 0.5rem 0.75rem;
+        background: #d4edda;
+        color: #155724;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .competence-missing {
+        padding: 0.5rem 0.75rem;
+        background: #fff3cd;
+        color: #856404;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="card">
     <h1 class="card-header">📋 Mes Candidatures</h1>
     <p style="color: #666; font-size: 1.1rem;">
-        Suivez l'état de toutes vos candidatures
+        Suivez l'état de toutes vos candidatures et analysez votre compatibilité avec chaque offre
     </p>
 </div>
 
-{% if candidatures %}
+{% if candidatures_avec_details %}
     <div>
-        {% for candidature in candidatures %}
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
-                    <div style="flex: 1;">
-                        <h3 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem;">
+        {% for item in candidatures_avec_details %}
+            {% with candidature=item.candidature %}
+            <div class="card" style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="color: #667eea; font-size: 1.4rem; margin-bottom: 0.5rem;">
                             {{ candidature.offre.titre }}
                         </h3>
-                        <p style="color: #666; margin-bottom: 0.5rem;">
-                            <strong>{{ candidature.offre.entreprise }}</strong> - {{ candidature.offre.ville }}
+                        <p style="color: #666; margin-bottom: 0.5rem; font-size: 1.05rem;">
+                            <strong>{{ candidature.offre.entreprise }}</strong> - 📍 {{ candidature.offre.ville }}
+                        </p>
+                        <p style="color: #888; font-size: 0.9rem; margin: 0;">
+                            📅 Candidature envoyée le {{ candidature.date_candidature|date:"d/m/Y à H:i" }}
                         </p>
                     </div>
                     
-                    <div style="text-align: right;">
-                        <span class="badge badge-info" style="font-size: 1rem; padding: 0.5rem 1rem; margin-bottom: 0.5rem;">
-                            {{ candidature.score_match }}% Match
-                        </span>
-                        <br>
-                        <span class="badge {% if candidature.statut == 'acceptee' %}badge-success{% elif candidature.statut == 'refusee' %}badge-warning{% else %}badge-info{% endif %}" style="font-size: 0.9rem;">
+                    <div style="text-align: center; min-width: 120px;">
+                        <div class="match-score-circle {% if item.score_actuel >= 80 %}match-score-excellent{% elif item.score_actuel >= 60 %}match-score-good{% elif item.score_actuel >= 40 %}match-score-medium{% else %}match-score-low{% endif %}">
+                            {{ item.score_actuel }}%
+                        </div>
+                        <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #666; font-weight: 600;">
+                            Score de compatibilité
+                        </p>
+                        <span class="badge {% if candidature.statut == 'acceptee' %}badge-success{% elif candidature.statut == 'refusee' %}badge-warning{% else %}badge-info{% endif %}" style="margin-top: 0.5rem; display: inline-block;">
                             {{ candidature.get_statut_display }}
                         </span>
                     </div>
                 </div>
                 
-                <p style="color: #888; margin-bottom: 1rem;">
-                    📅 Candidature envoyée le {{ candidature.date_candidature|date:"d/m/Y à H:i" }}
-                </p>
+                <!-- Détails du matching -->
+                <div class="match-details">
+                    <div class="match-detail-item">
+                        <div class="match-detail-label">💡 Compétences</div>
+                        <div class="match-detail-value">{{ item.score_competences }}/50</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.score_competences|floatformat:0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="match-detail-item">
+                        <div class="match-detail-label">💼 Expérience</div>
+                        <div class="match-detail-value">{{ item.score_experience }}/25</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.score_experience|floatformat:0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="match-detail-item">
+                        <div class="match-detail-label">🎓 Niveau d'études</div>
+                        <div class="match-detail-value">{{ item.score_etudes }}/15</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.score_etudes|floatformat:0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="match-detail-item">
+                        <div class="match-detail-label">📍 Localisation</div>
+                        <div class="match-detail-value">{{ item.score_localisation }}/10</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.score_localisation|floatformat:0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Compétences -->
+                {% if item.competences_requises %}
+                <div class="competences-section">
+                    <h4 style="color: #667eea; margin-bottom: 1rem; font-size: 1.1rem;">
+                        📊 Analyse des compétences
+                    </h4>
+                    
+                    {% if item.competences_communes %}
+                    <div style="margin-bottom: 1rem;">
+                        <strong style="color: #155724; display: block; margin-bottom: 0.5rem;">
+                            ✅ Compétences correspondantes ({{ item.competences_communes|length }}/{{ item.competences_requises|length }})
+                        </strong>
+                        <div class="competences-list">
+                            {% for competence in item.competences_communes %}
+                                <span class="competence-match">✓ {{ competence.nom }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if item.competences_manquantes %}
+                    <div>
+                        <strong style="color: #856404; display: block; margin-bottom: 0.5rem;">
+                            ⚠️ Compétences manquantes ({{ item.competences_manquantes|length }})
+                        </strong>
+                        <div class="competences-list">
+                            {% for competence in item.competences_manquantes %}
+                                <span class="competence-missing">✗ {{ competence.nom }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
                 
                 {% if candidature.lettre_motivation %}
-                    <details style="margin-bottom: 1rem;">
-                        <summary style="cursor: pointer; color: #667eea; font-weight: 600;">
-                            Voir ma lettre de motivation
+                    <details style="margin-top: 1.5rem; margin-bottom: 1rem;">
+                        <summary style="cursor: pointer; color: #667eea; font-weight: 600; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                            📝 Voir ma lettre de motivation
                         </summary>
-                        <p style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; white-space: pre-line;">
+                        <p style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; white-space: pre-line; border-left: 3px solid #667eea;">
                             {{ candidature.lettre_motivation }}
                         </p>
                     </details>
                 {% endif %}
                 
                 {% if candidature.notes_recruteur %}
-                    <div style="background: #fff3cd; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                        <p style="color: #856404; font-weight: 600; margin-bottom: 0.5rem;">
+                    <div style="background: #fff3cd; padding: 1.25rem; border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid #ffc107;">
+                        <p style="color: #856404; font-weight: 600; margin-bottom: 0.5rem; font-size: 1.05rem;">
                             💬 Note du recruteur :
                         </p>
-                        <p style="color: #856404; margin: 0;">{{ candidature.notes_recruteur }}</p>
+                        <p style="color: #856404; margin: 0; line-height: 1.6;">{{ candidature.notes_recruteur }}</p>
                     </div>
                 {% endif %}
                 
-                <a href="{% url 'recruiters:detail_offre' candidature.offre.id %}" class="btn btn-primary">
-                    Voir l'offre
-                </a>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+                    <a href="{% url 'recruiters:detail_offre' candidature.offre.id %}" class="btn btn-primary">
+                        📄 Voir les détails de l'offre
+                    </a>
+                </div>
             </div>
+            {% endwith %}
         {% endfor %}
     </div>
 {% else %}

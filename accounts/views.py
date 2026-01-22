@@ -11,7 +11,12 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.http import HttpResponseRedirect
 from datetime import timedelta
+import requests
+import secrets
+import urllib.parse
+from candidates.models import Candidat
 
 from .forms import (
     UserRegistrationForm,
@@ -341,38 +346,314 @@ def password_reset_confirm(request):
 
 
 @login_required
+def profil_unifie(request):
+    """Page unifiée pour gérer le profil, le CV et le mot de passe avec onglets"""
+    from candidates.forms import CandidatForm
+    from candidates.models import Candidat
+    
+    # Initialiser les formulaires
+    profile_form = UserProfileForm(instance=request.user)
+    password_form = UserPasswordChangeForm(request.user)
+    candidat = None
+    candidat_form = None
+    
+    # Vérifier si c'est un candidat
+    try:
+        candidat = request.user.candidat
+        candidat_form = CandidatForm(instance=candidat)
+    except Candidat.DoesNotExist:
+        pass
+    
+    # Gérer les soumissions POST
+    active_tab = request.GET.get('tab', 'profil')
+    
+    if request.method == 'POST':
+        form_type = request.POST.get('form_type')
+        
+        if form_type == 'profile':
+            profile_form = UserProfileForm(request.POST, instance=request.user)
+            if profile_form.is_valid():
+                profile_form.save()
+                messages.success(request, "Votre profil a été mis à jour avec succès !")
+                active_tab = 'profil'
+        
+        elif form_type == 'password':
+            password_form = UserPasswordChangeForm(request.user, request.POST)
+            if password_form.is_valid():
+                password_form.save()
+                messages.success(request, "Votre mot de passe a été modifié avec succès !")
+                active_tab = 'password'
+        
+        elif form_type == 'cv' and candidat:
+            candidat_form = CandidatForm(request.POST, request.FILES, instance=candidat)
+            if candidat_form.is_valid():
+                # Vérifier si un nouveau CV a été uploadé
+                cv_uploaded = 'cv' in request.FILES and request.FILES['cv']
+                
+                # Sauvegarder le formulaire
+                candidat = candidat_form.save(commit=False)
+                candidat.save()
+                
+                # Si un nouveau CV a été uploadé, extraire les compétences automatiquement
+                if cv_uploaded:
+                    from candidates.views import extract_skills_from_cv, match_and_add_competences
+                    cv_file = request.FILES['cv']
+                    messages.info(request, "Extraction des compétences depuis votre nouveau CV en cours...")
+                    
+                    # Extraire les compétences du CV
+                    skills_extracted = extract_skills_from_cv(cv_file)
+                    
+                    if skills_extracted:
+                        # Matcher et ajouter les compétences
+                        competences_ajoutees = match_and_add_competences(candidat, skills_extracted)
+                        
+                        if competences_ajoutees:
+                            messages.success(
+                                request, 
+                                f"CV mis à jour avec succès ! {len(competences_ajoutees)} compétence(s) ajoutée(s) automatiquement depuis votre CV."
+                            )
+                        else:
+                            messages.success(request, "CV mis à jour avec succès !")
+                    else:
+                        messages.success(request, "CV mis à jour avec succès ! (Impossible d'extraire les compétences du CV)")
+                else:
+                    messages.success(request, "CV mis à jour avec succès !")
+                
+                active_tab = 'cv'
+                # Recharger le formulaire avec les nouvelles données
+                candidat_form = CandidatForm(instance=candidat)
+    
+    context = {
+        'profile_form': profile_form,
+        'password_form': password_form,
+        'candidat_form': candidat_form,
+        'candidat': candidat,
+        'active_tab': active_tab,
+    }
+    
+    return render(request, 'auth/profil_unifie.html', context)
+
+
+@login_required
 def modifier_profil(request):
     """Modifier le profil utilisateur (nom, prénom, email) - pour candidats et recruteurs"""
-    if request.method == 'POST':
-        form = UserProfileForm(request.POST, instance=request.user)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Votre profil a été mis à jour avec succès !")
-            # Rediriger selon le rôle
-            if hasattr(request.user, 'candidat'):
-                return redirect('candidates:dashboard_candidat')
-            else:
-                return redirect('recruiters:dashboard_recruteur')
-    else:
-        form = UserProfileForm(instance=request.user)
-    
-    return render(request, 'auth/modifier_profil.html', {'form': form})
+    # Rediriger vers la page unifiée
+    return redirect('accounts:profil_unifie')
 
 
 @login_required
 def changer_mot_de_passe(request):
     """Changer le mot de passe - pour candidats et recruteurs"""
-    if request.method == 'POST':
-        form = UserPasswordChangeForm(request.user, request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Votre mot de passe a été modifié avec succès !")
-            # Rediriger selon le rôle
-            if hasattr(request.user, 'candidat'):
-                return redirect('candidates:dashboard_candidat')
-            else:
-                return redirect('recruiters:dashboard_recruteur')
-    else:
-        form = UserPasswordChangeForm(request.user)
+    # Rediriger vers la page unifiée avec l'onglet mot de passe
+    return redirect('accounts:profil_unifie?tab=password')
+
+
+def google_login(request):
+    """Initie l'authentification Google OAuth2 - Uniquement pour les candidats"""
+    if request.user.is_authenticated:
+        messages.info(request, "Vous êtes déjà connecté.")
+        return redirect_user_by_role(request.user)
     
-    return render(request, 'auth/changer_mot_de_passe.html', {'form': form})
+    # Vérifier que les credentials Google sont configurés
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
+        messages.error(request, "L'authentification Google n'est pas configurée.")
+        return redirect('accounts:user_login')
+    
+    # Générer un state pour la sécurité CSRF
+    state = secrets.token_urlsafe(32)
+    request.session['google_oauth_state'] = state
+    request.session['google_oauth_next'] = request.GET.get('next', '')
+    
+    # Paramètres pour la requête OAuth
+    params = {
+        'client_id': settings.GOOGLE_CLIENT_ID,
+        'redirect_uri': settings.GOOGLE_CALLBACK_URL,
+        'response_type': 'code',
+        'scope': 'openid email profile',
+        'state': state,
+        'access_type': 'offline',
+        'prompt': 'consent',
+    }
+    
+    # Construire l'URL d'autorisation
+    auth_url = f"{settings.GOOGLE_AUTH_URL}?{urllib.parse.urlencode(params)}"
+    
+    return redirect(auth_url)
+
+
+def google_callback(request):
+    """Gère le callback de Google OAuth2 et crée/connecte l'utilisateur"""
+    # Vérifier le state pour la sécurité CSRF
+    state = request.GET.get('state')
+    stored_state = request.session.get('google_oauth_state')
+    
+    if not state or state != stored_state:
+        messages.error(request, "Erreur de sécurité lors de l'authentification.")
+        return redirect('accounts:user_login')
+    
+    # Supprimer le state de la session
+    del request.session['google_oauth_state']
+    
+    code = request.GET.get('code')
+    if not code:
+        error = request.GET.get('error', 'Unknown error')
+        messages.error(request, f"Erreur lors de l'authentification Google: {error}")
+        return redirect('accounts:user_login')
+    
+    # Échanger le code contre un token d'accès
+    try:
+        token_data = {
+            'code': code,
+            'client_id': settings.GOOGLE_CLIENT_ID,
+            'client_secret': settings.GOOGLE_CLIENT_SECRET,
+            'redirect_uri': settings.GOOGLE_CALLBACK_URL,
+            'grant_type': 'authorization_code',
+        }
+        
+        response = requests.post(settings.GOOGLE_TOKEN_URL, data=token_data, timeout=10)
+        response.raise_for_status()
+        token_info = response.json()
+        
+        access_token = token_info.get('access_token')
+        if not access_token:
+            messages.error(request, "Impossible d'obtenir le token d'accès.")
+            return redirect('accounts:user_login')
+        
+        # Obtenir les informations de l'utilisateur
+        headers = {'Authorization': f'Bearer {access_token}'}
+        user_info_response = requests.get(settings.GOOGLE_USER_INFO_URL, headers=headers, timeout=10)
+        user_info_response.raise_for_status()
+        user_info = user_info_response.json()
+        
+        # Extraire les informations
+        google_id = user_info.get('id')
+        email = user_info.get('email')
+        first_name = user_info.get('given_name', '')
+        last_name = user_info.get('family_name', '')
+        full_name = user_info.get('name', f"{first_name} {last_name}".strip())
+        picture = user_info.get('picture', '')
+        
+        if not email:
+            messages.error(request, "Impossible d'obtenir l'email depuis Google.")
+            return redirect('accounts:user_login')
+        
+        # Chercher ou créer l'utilisateur
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                'username': email,  # Utiliser l'email comme username
+                'first_name': first_name,
+                'last_name': last_name,
+                'is_active': True,
+            }
+        )
+        
+        if created:
+            # Si l'utilisateur existe déjà mais avec un username différent, mettre à jour
+            user.first_name = first_name
+            user.last_name = last_name
+            user.save()
+            messages.success(request, f"Bienvenue {full_name} ! Votre compte a été créé avec Google.")
+        else:
+            messages.success(request, f"Bienvenue {full_name} !")
+        
+        # Créer ou mettre à jour le profil candidat AVANT la connexion
+        candidat, candidat_created = Candidat.objects.get_or_create(
+            user=user,
+            defaults={
+                'telephone': '',  # À compléter plus tard
+                'ville': '',  # À compléter plus tard
+                'annees_experience': 0,
+                'niveau_etude': 'bac',
+                'types_contrat': 'cdi',
+            }
+        )
+        
+        # Mettre à jour la photo Google si disponible
+        if picture:
+            candidat.photo_google = picture
+            candidat.save()
+        
+        # Connecter l'utilisateur APRÈS avoir créé le profil
+        # Spécifier explicitement le backend d'authentification
+        # C'est crucial pour que Django enregistre correctement l'utilisateur dans la session
+        user.backend = 'django.contrib.auth.backends.ModelBackend'
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        
+        # Récupérer l'URL de redirection AVANT de modifier la session
+        next_url = request.session.get('google_oauth_next', '')
+        if next_url:
+            del request.session['google_oauth_next']
+        
+        # Forcer la sauvegarde de la session pour garantir la persistance
+        # Ceci est crucial pour que l'authentification persiste après la redirection
+        request.session.modified = True
+        request.session.save()
+        
+        # SOLUTION: Utiliser une page HTML intermédiaire avec meta-refresh
+        # pour donner le temps au cookie de session d'être envoyé au navigateur
+        from django.urls import reverse
+        dashboard_url = reverse('candidates:dashboard_candidat') if not next_url else next_url
+        
+        # Créer une réponse HTML qui redirige via JavaScript ET meta-refresh
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta http-equiv="refresh" content="0;url={dashboard_url}">
+            <title>Redirection...</title>
+            <style>
+                body {{
+                    font-family: Arial, sans-serif;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    height: 100vh;
+                    margin: 0;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                }}
+                .loader {{
+                    text-align: center;
+                }}
+                .spinner {{
+                    border: 4px solid rgba(255, 255, 255, 0.3);
+                    border-top: 4px solid white;
+                    border-radius: 50%;
+                    width: 40px;
+                    height: 40px;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 20px;
+                }}
+                @keyframes spin {{
+                    0% {{ transform: rotate(0deg); }}
+                    100% {{ transform: rotate(360deg); }}
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="loader">
+                <div class="spinner"></div>
+                <h2>Connexion réussie !</h2>
+                <p>Redirection vers votre dashboard...</p>
+            </div>
+            <script>
+                // Redirection JavaScript (backup si meta-refresh échoue)
+                setTimeout(function() {{
+                    window.location.href = '{dashboard_url}';
+                }}, 100);
+            </script>
+        </body>
+        </html>
+        """
+        
+        from django.http import HttpResponse
+        return HttpResponse(html_content)
+        
+    except requests.exceptions.RequestException as e:
+        messages.error(request, f"Erreur lors de la communication avec Google: {str(e)}")
+        return redirect('accounts:user_login')
+    except Exception as e:
+        messages.error(request, f"Une erreur inattendue s'est produite: {str(e)}")
+        return redirect('accounts:user_login')

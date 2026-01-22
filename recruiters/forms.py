@@ -4,6 +4,13 @@ from candidates.models import Competence
 
 
 class OffreForm(forms.ModelForm):
+    # Champ personnalisé pour les compétences (saisie manuelle)
+    competences_text = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(),
+        help_text='Compétences séparées par des virgules'
+    )
+    
     class Meta:
         model = Offre
         fields = [
@@ -19,7 +26,6 @@ class OffreForm(forms.ModelForm):
             'niveau_etude_min',
             'salaire_min',
             'salaire_max',
-            'competences_requises',
             'active',
             'date_limite',
         ]
@@ -77,9 +83,6 @@ class OffreForm(forms.ModelForm):
                 'step': '0.01',
                 'placeholder': 'Ex: 3000'
             }),
-            'competences_requises': forms.CheckboxSelectMultiple(attrs={
-                'class': 'form-check-input'
-            }),
             'active': forms.CheckboxInput(attrs={
                 'class': 'form-check-input'
             }),
@@ -101,23 +104,28 @@ class OffreForm(forms.ModelForm):
             'niveau_etude_min': 'Niveau d\'études minimum *',
             'salaire_min': 'Salaire minimum (DT)',
             'salaire_max': 'Salaire maximum (DT)',
-            'competences_requises': 'Compétences requises',
+            'competences_text': 'Compétences requises',
             'active': 'Offre active',
             'date_limite': 'Date limite de candidature',
         }
         help_texts = {
-            'competences_requises': 'Sélectionnez les compétences requises pour ce poste',
+            'competences_text': 'Tapez les compétences et appuyez sur Entrée pour les ajouter',
             'date_limite': 'Date limite pour postuler (optionnel)',
         }
     
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
-        # Make competences queryset available
-        self.fields['competences_requises'].queryset = Competence.objects.all().order_by('categorie', 'nom')
+        
+        # Si on modifie une offre existante, pré-remplir les compétences
+        if self.instance and self.instance.pk:
+            competences = self.instance.competences_requises.all()
+            competences_list = [comp.nom for comp in competences]
+            self.fields['competences_text'].initial = ','.join(competences_list)
+        
         # Add CSS classes to all fields
         for field_name, field in self.fields.items():
-            if field_name not in ['competences_requises', 'active']:
+            if field_name not in ['competences_text', 'active']:
                 if hasattr(field.widget, 'attrs'):
                     field.widget.attrs.update({'class': 'form-control'})
 

@@ -46,6 +46,72 @@
         </div>
     </form>
     
+    {% if user.candidat %}
+    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+    
+    <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="color: #667eea; margin: 0;">📝 Mon CV</h3>
+            <a href="{% url 'accounts:profil_unifie' %}?tab=cv" class="btn btn-primary">
+                ✏️ Compléter/Modifier mon CV
+            </a>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <strong>📍 Ville :</strong> {{ user.candidat.ville }}
+                </div>
+                <div>
+                    <strong>💼 Expérience :</strong> {{ user.candidat.annees_experience }} an(s)
+                </div>
+                <div>
+                    <strong>🎓 Niveau :</strong> {{ user.candidat.get_niveau_etude_display }}
+                </div>
+                <div>
+                    <strong>📋 Contrat :</strong> {{ user.candidat.get_types_contrat_display }}
+                </div>
+            </div>
+            
+            {% if user.candidat.competences.all %}
+            <div style="margin-top: 1rem;">
+                <strong>💡 Compétences :</strong>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                    {% for competence in user.candidat.competences.all|slice:":10" %}
+                        <span class="badge badge-success">{{ competence.nom }}</span>
+                    {% endfor %}
+                    {% if user.candidat.competences.all|length > 10 %}
+                        <span class="badge badge-info">+{{ user.candidat.competences.all|length|add:"-10" }} autres</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if user.candidat.cv %}
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e0e0e0;">
+                <strong>📄 CV :</strong>
+                <a href="{{ user.candidat.cv.url }}" target="_blank" style="display: inline-block; margin-left: 0.5rem; color: #667eea; text-decoration: none; font-weight: 500;">
+                    📄 Voir mon CV
+                </a>
+            </div>
+            {% else %}
+            <div style="margin-top: 1rem; padding: 1rem; background: #fff3cd; border-radius: 6px; color: #856404;">
+                ⚠️ Aucun CV téléchargé. Téléchargez votre CV pour améliorer votre visibilité.
+            </div>
+            {% endif %}
+        </div>
+        
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'candidates:dashboard_candidat' %}" class="btn btn-secondary">
+                📊 Voir mon dashboard
+            </a>
+            <a href="{% url 'candidates:mes_candidatures' %}" class="btn btn-secondary">
+                📝 Mes candidatures
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
     <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
     
     <div>

@@ -18,8 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load environment variables from .env file (optional - requires python-dotenv)
 # Uncomment the following lines if you install python-dotenv: pip install python-dotenv
-# from dotenv import load_dotenv
-# load_dotenv(BASE_DIR / '.env')
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -154,3 +154,36 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')  # Définir dans .env
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')  # Définir dans .env
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
+
+# ==================== CV EXTRACTION API CONFIGURATION ====================
+# URL de l'API d'extraction de compétences depuis le CV
+CV_EXTRACTION_API_URL = os.environ.get('CV_EXTRACTION_API_URL', 'http://localhost:8000/extract-from-cv')
+
+# ==================== AUTHENTICATION CONFIGURATION ====================
+# Backend d'authentification
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',  # Backend par défaut de Django
+]
+
+# URL de redirection pour la connexion
+LOGIN_URL = '/auth/login/'
+LOGIN_REDIRECT_URL = '/candidates/dashboard/'  # Redirection par défaut (sera surchargée par redirect_user_by_role)
+
+# Configuration de session pour garantir la persistance
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_SECURE = False  # True en production avec HTTPS
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 86400  # 24 heures
+SESSION_COOKIE_SAMESITE = 'Lax'  # Permet l'envoi du cookie lors de la redirection
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'  # Utiliser la base de données pour les sessions
+
+# ==================== GOOGLE OAUTH CONFIGURATION ====================
+# Configuration Google OAuth pour l'authentification des candidats
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
+GOOGLE_CALLBACK_URL = os.environ.get('GOOGLE_CALLBACK_URL', 'http://localhost:8002/auth/google/callback/')
+
+# URLs Google OAuth
+GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
+GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
+GOOGLE_USER_INFO_URL = 'https://www.googleapis.com/oauth2/v2/userinfo'

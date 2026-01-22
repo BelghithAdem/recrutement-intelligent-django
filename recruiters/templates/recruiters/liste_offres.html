@@ -2,27 +2,257 @@
 
 {% block title %}Toutes les offres - Recrutement Intelligent{% endblock %}
 
-{% block content %}
-<div class="card">
-    <h1 class="card-header">🔍 Rechercher une offre</h1>
+{% block extra_css %}
+<style>
+    .search-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem;
+        border-radius: 12px;
+        color: white;
+        margin-bottom: 2rem;
+    }
     
-    <form method="get" style="margin-bottom: 2rem;">
+    .search-container h1 {
+        color: white;
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+    }
+    
+    .search-form {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .search-form input,
+    .search-form select {
+        background: white;
+        border: 2px solid transparent;
+        color: #333;
+    }
+    
+    .search-form input:focus,
+    .search-form select:focus {
+        border-color: rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+    }
+    
+    .search-form label {
+        color: white;
+        font-weight: 500;
+    }
+    
+    .offers-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .offers-count {
+        font-size: 1.3rem;
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .offer-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .offer-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+        border-color: #667eea;
+    }
+    
+    .offer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+    
+    .offer-title {
+        color: #667eea;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin: 0;
+        line-height: 1.3;
+        flex: 1;
+    }
+    
+    .offer-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .offer-company {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #333;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .offer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .offer-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    
+    .offer-description {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        flex: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .offer-skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        min-height: 40px;
+    }
+    
+    .offer-skill {
+        padding: 0.4rem 0.75rem;
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .offer-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid #e0e0e0;
+    }
+    
+    .offer-salary {
+        color: #28a745;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h3 {
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .filter-tag {
+        padding: 0.4rem 0.75rem;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .filter-tag .remove {
+        cursor: pointer;
+        font-weight: bold;
+    }
+    
+    @media (max-width: 768px) {
+        .search-container {
+            padding: 1.5rem;
+        }
+        
+        .offer-card {
+            padding: 1.25rem;
+        }
+        
+        .offer-header {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <h1>🔍 Rechercher une offre d'emploi</h1>
+    
+    <form method="get" class="search-form">
         <div class="grid grid-2">
             <div class="form-group">
                 <label for="search">Mot-clé (titre, entreprise...)</label>
-                <input type="text" id="search" name="search" value="{{ search }}" placeholder="Ex: Développeur Python">
+                <input type="text" id="search" name="search" value="{{ search }}" placeholder="Ex: Développeur Python" class="form-control">
             </div>
             
             <div class="form-group">
                 <label for="ville">Ville</label>
-                <input type="text" id="ville" name="ville" value="{{ ville }}" placeholder="Ex: Tunis">
+                <input type="text" id="ville" name="ville" value="{{ ville }}" placeholder="Ex: Tunis" class="form-control">
             </div>
         </div>
         
         <div class="form-group">
             <label for="type_contrat">Type de contrat</label>
-            <select id="type_contrat" name="type_contrat">
-                <option value="">Tous</option>
+            <select id="type_contrat" name="type_contrat" class="form-control">
+                <option value="">Tous les types</option>
                 <option value="cdi" {% if type_contrat == 'cdi' %}selected{% endif %}>CDI</option>
                 <option value="cdd" {% if type_contrat == 'cdd' %}selected{% endif %}>CDD</option>
                 <option value="stage" {% if type_contrat == 'stage' %}selected{% endif %}>Stage</option>
@@ -30,65 +260,169 @@
             </select>
         </div>
         
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-        <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-secondary">Réinitialiser</a>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="background: white; color: #667eea; border: none;">
+                🔍 Rechercher
+            </button>
+            {% if search or ville or type_contrat %}
+            <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-secondary" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                ✖ Réinitialiser
+            </a>
+            {% endif %}
+        </div>
+        
+        {% if search or ville or type_contrat %}
+        <div class="filter-tags">
+            {% if search %}
+            <span class="filter-tag">
+                Recherche: "{{ search }}"
+                <a href="?{% if ville %}ville={{ ville }}&{% endif %}{% if type_contrat %}type_contrat={{ type_contrat }}{% endif %}" class="remove" style="color: white;">×</a>
+            </span>
+            {% endif %}
+            {% if ville %}
+            <span class="filter-tag">
+                Ville: {{ ville }}
+                <a href="?{% if search %}search={{ search }}&{% endif %}{% if type_contrat %}type_contrat={{ type_contrat }}{% endif %}" class="remove" style="color: white;">×</a>
+            </span>
+            {% endif %}
+            {% if type_contrat %}
+            <span class="filter-tag">
+                Contrat: {{ type_contrat|upper }}
+                <a href="?{% if search %}search={{ search }}&{% endif %}{% if ville %}ville={{ ville }}{% endif %}" class="remove" style="color: white;">×</a>
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
     </form>
 </div>
 
-<div>
-    <h2 style="margin-bottom: 1.5rem; color: #333;">
-        📋 {{ offres.count }} offre(s) trouvée(s)
+<div class="offers-header">
+    <h2 class="offers-count">
+        📋 {{ offres.count }} offre{% if offres.count > 1 %}s{% endif %} trouvée{% if offres.count > 1 %}s{% endif %}
     </h2>
-    
-    {% if offres %}
-        <div class="grid grid-2">
-            {% for offre in offres %}
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
-                        <h3 style="color: #667eea; font-size: 1.3rem;">{{ offre.titre }}</h3>
-                        <span class="badge badge-info">{{ offre.get_type_contrat_display }}</span>
-                    </div>
-                    
-                    <p style="color: #666; margin-bottom: 0.5rem;">
-                        <strong>🏢 {{ offre.entreprise }}</strong>
-                    </p>
-                    
-                    <p style="color: #888; margin-bottom: 0.5rem;">
-                        📍 {{ offre.ville }}
-                    </p>
-                    
-                    <p style="color: #888; margin-bottom: 1rem; font-size: 0.9rem;">
-                        📅 Publié le {{ offre.date_creation|date:"d/m/Y" }}
-                    </p>
-                    
-                    <p style="margin-bottom: 1rem; color: #555;">
-                        {{ offre.description|truncatewords:25 }}
-                    </p>
-                    
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-                        {% for competence in offre.competences_requises.all|slice:":5" %}
-                            <span class="badge badge-success">
-                                {{ competence.nom }}
-                            </span>
-                        {% endfor %}
-                    </div>
-                    
-                    <a href="{% url 'recruiters:detail_offre' offre.id %}" class="btn btn-primary">
-                        Voir les détails
-                    </a>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="card" style="text-align: center; padding: 3rem;">
-            <p style="color: #888; font-size: 1.1rem;">
-                Aucune offre ne correspond à votre recherche 😕
-            </p>
-            <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-primary" style="margin-top: 1rem;">
-                Voir toutes les offres
-            </a>
-        </div>
+    {% if is_candidat %}
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <span style="color: #666; font-size: 0.9rem;">Trier par:</span>
+        <select id="sortSelect" onchange="sortOffers(this.value)" style="padding: 0.5rem; border: 2px solid #e0e0e0; border-radius: 6px; background: white; cursor: pointer;">
+            <option value="match">Meilleur match</option>
+            <option value="date">Date de publication</option>
+            <option value="salaire">Salaire (décroissant)</option>
+        </select>
+    </div>
     {% endif %}
 </div>
+
+{% if offres %}
+    <div class="grid grid-2">
+        {% for item in offres_avec_score %}
+            {% with offre=item.offre score=item.score_match %}
+            <div class="offer-card" data-offre-id="{{ offre.id }}" data-score="{{ score }}">
+                <div class="offer-header">
+                    <div style="flex: 1;">
+                        <h3 class="offer-title">{{ offre.titre }}</h3>
+                        {% if is_candidat and score > 0 %}
+                        <div style="margin-top: 0.5rem;">
+                            <span class="badge {% if score >= 80 %}badge-success{% elif score >= 60 %}badge-info{% elif score >= 40 %}badge-warning{% else %}badge-secondary{% endif %}" style="font-size: 0.85rem; padding: 0.4rem 0.75rem;">
+                                {{ score }}% Match
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <span class="badge offer-badge badge-info">{{ offre.get_type_contrat_display }}</span>
+                </div>
+                
+                <div class="offer-company">
+                    <span>🏢</span>
+                    <span>{{ offre.entreprise }}</span>
+                </div>
+                
+                <div class="offer-meta">
+                    <div class="offer-meta-item">
+                        <span>📍</span>
+                        <span>{{ offre.ville }}</span>
+                    </div>
+                    <div class="offer-meta-item">
+                        <span>📅</span>
+                        <span>{{ offre.date_creation|date:"d/m/Y" }}</span>
+                    </div>
+                    {% if offre.annees_experience_min %}
+                    <div class="offer-meta-item">
+                        <span>💼</span>
+                        <span>{{ offre.annees_experience_min }}+ ans</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <p class="offer-description">
+                    {{ offre.description|truncatewords:30 }}
+                </p>
+                
+                {% if offre.competences_requises.all %}
+                <div class="offer-skills">
+                    {% for competence in offre.competences_requises.all|slice:":6" %}
+                        <span class="offer-skill">{{ competence.nom }}</span>
+                    {% endfor %}
+                    {% if offre.competences_requises.all|length > 6 %}
+                        <span class="offer-skill" style="background: #e0e0e0; color: #666;">
+                            +{{ offre.competences_requises.all|length|add:"-6" }}
+                        </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="offer-footer">
+                    {% if offre.salaire_min %}
+                        <div class="offer-salary">
+                            💰 {{ offre.salaire_min }} - {{ offre.salaire_max|default:"N/A" }} TND
+                        </div>
+                    {% else %}
+                        <div style="color: #999; font-size: 0.9rem;">Salaire non spécifié</div>
+                    {% endif %}
+                    <a href="{% url 'recruiters:detail_offre' offre.id %}" class="btn btn-primary" style="padding: 0.6rem 1.25rem;">
+                        Voir détails →
+                    </a>
+                </div>
+            </div>
+            {% endwith %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3>Aucune offre trouvée</h3>
+        <p>Aucune offre ne correspond à vos critères de recherche.</p>
+        <a href="{% url 'recruiters:liste_offres' %}" class="btn btn-primary">
+            Voir toutes les offres
+        </a>
+    </div>
+{% endif %}
+
+{% if is_candidat %}
+<script>
+    function sortOffers(sortBy) {
+        const cards = Array.from(document.querySelectorAll('.offer-card'));
+        const container = document.querySelector('.grid.grid-2');
+        
+        cards.sort((a, b) => {
+            if (sortBy === 'match') {
+                const scoreA = parseInt(a.dataset.score) || 0;
+                const scoreB = parseInt(b.dataset.score) || 0;
+                return scoreB - scoreA; // Décroissant
+            } else if (sortBy === 'date') {
+                // Garder l'ordre actuel (déjà trié par date)
+                return 0;
+            } else if (sortBy === 'salaire') {
+                // Pour le salaire, on devrait extraire depuis les données
+                // Pour l'instant, on garde l'ordre par défaut
+                return 0;
+            }
+            return 0;
+        });
+        
+        // Réorganiser les cartes
+        cards.forEach(card => container.appendChild(card));
+    }
+</script>
+{% endif %}
 {% endblock %}
 

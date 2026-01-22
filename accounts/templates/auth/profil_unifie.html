@@ -1,0 +1,632 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mon Profil - Recrutement Intelligent{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tabs-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    .tabs-header {
+        display: flex;
+        border-bottom: 2px solid #e0e0e0;
+        background: #f8f9fa;
+    }
+    
+    .tab-button {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        position: relative;
+    }
+    
+    .tab-button:hover {
+        background: #f0f0f0;
+        color: #667eea;
+    }
+    
+    .tab-button.active {
+        color: #667eea;
+        background: white;
+        border-bottom-color: #667eea;
+    }
+    
+    .tab-content {
+        display: none;
+        padding: 2rem;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    .tab-icon {
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .cv-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .cv-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-group label .required {
+        color: #dc3545;
+        margin-left: 3px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .skills-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 12px;
+        border: 2px solid #e8e8e8;
+        min-height: 80px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .skills-preview .badge {
+        font-size: 0.85rem;
+        padding: 0.6rem 1rem;
+        border-radius: 20px;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: transform 0.2s;
+    }
+    
+    .skills-preview .badge:hover {
+        transform: translateY(-2px);
+    }
+    
+    .info-box {
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #e7f3ff 0%, #f0f8ff 100%);
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        margin-top: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .info-box p {
+        margin: 0;
+        color: #0c5460;
+        line-height: 1.6;
+    }
+    
+    .file-upload-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .file-upload-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        border: 2px dashed #667eea;
+        border-radius: 10px;
+        background: #f8f9ff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #667eea;
+        font-weight: 500;
+    }
+    
+    .file-upload-label:hover {
+        background: #f0f4ff;
+        border-color: #5568d3;
+    }
+    
+    .file-upload-label input[type="file"] {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+    
+    .current-file {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .current-file a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .current-file a:hover {
+        text-decoration: underline;
+    }
+    
+    .photo-preview-container {
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .photo-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+    
+    .error {
+        display: block;
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: #fff5f5;
+        border-left: 3px solid #dc3545;
+        border-radius: 4px;
+    }
+    
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .errorlist li {
+        color: #dc3545;
+        font-size: 0.875rem;
+        padding: 0.5rem;
+        background: #fff5f5;
+        border-left: 3px solid #dc3545;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+    }
+    
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+    }
+    
+    select.form-control {
+        cursor: pointer;
+    }
+    
+    input[type="number"].form-control {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+    
+    input[type="number"].form-control::-webkit-outer-spin-button,
+    input[type="number"].form-control::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .tabs-header {
+            flex-direction: column;
+        }
+        
+        .tab-button {
+            border-bottom: 1px solid #e0e0e0;
+            border-left: 3px solid transparent;
+        }
+        
+        .tab-button.active {
+            border-left-color: #667eea;
+            border-bottom-color: #e0e0e0;
+        }
+        
+        .tab-content {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 0;">
+    <div style="padding: 2rem; border-bottom: 2px solid #e0e0e0;">
+        <h1 class="card-header" style="margin: 0;">👤 Mon Profil</h1>
+        <p style="color: #666; margin-top: 0.5rem; margin-bottom: 0;">
+            Gérez vos informations personnelles, votre CV et votre mot de passe
+        </p>
+    </div>
+    
+    <div class="tabs-container">
+        <div class="tabs-header">
+            <button class="tab-button {% if active_tab == 'profil' %}active{% endif %}" onclick="switchTab('profil', this)">
+                <span class="tab-icon">👤</span>
+                Mon Profil
+            </button>
+            {% if candidat %}
+            <button class="tab-button {% if active_tab == 'cv' %}active{% endif %}" onclick="switchTab('cv', this)">
+                <span class="tab-icon">📝</span>
+                Mon CV
+            </button>
+            {% endif %}
+            <button class="tab-button {% if active_tab == 'password' %}active{% endif %}" onclick="switchTab('password', this)">
+                <span class="tab-icon">🔐</span>
+                Mot de passe
+            </button>
+        </div>
+        
+        <!-- Onglet Profil -->
+        <div id="tab-profil" class="tab-content {% if active_tab == 'profil' %}active{% endif %}">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+                
+                <div class="form-group">
+                    <label for="{{ profile_form.first_name.id_for_label }}">Prénom *</label>
+                    {{ profile_form.first_name }}
+                    {% if profile_form.first_name.errors %}
+                        <span class="error">{{ profile_form.first_name.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ profile_form.last_name.id_for_label }}">Nom *</label>
+                    {{ profile_form.last_name }}
+                    {% if profile_form.last_name.errors %}
+                        <span class="error">{{ profile_form.last_name.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ profile_form.email.id_for_label }}">Adresse email *</label>
+                    {{ profile_form.email }}
+                    {% if profile_form.email.errors %}
+                        <span class="error">{{ profile_form.email.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Onglet CV -->
+        {% if candidat %}
+        <div id="tab-cv" class="tab-content {% if active_tab == 'cv' %}active{% endif %}">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="cv">
+                
+                <!-- Section Informations personnelles -->
+                <div class="cv-section">
+                    <h3 class="section-title">
+                        <span>👤</span>
+                        Informations personnelles
+                    </h3>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="{{ candidat_form.telephone.id_for_label }}">
+                                Téléphone<span class="required">*</span>
+                            </label>
+                            {{ candidat_form.telephone }}
+                            {% if candidat_form.telephone.errors %}
+                                <span class="error">{{ candidat_form.telephone.errors }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ candidat_form.ville.id_for_label }}">
+                                Ville<span class="required">*</span>
+                            </label>
+                            {{ candidat_form.ville }}
+                            {% if candidat_form.ville.errors %}
+                                <span class="error">{{ candidat_form.ville.errors }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section Parcours professionnel -->
+                <div class="cv-section">
+                    <h3 class="section-title">
+                        <span>💼</span>
+                        Parcours professionnel
+                    </h3>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="{{ candidat_form.annees_experience.id_for_label }}">
+                                Années d'expérience<span class="required">*</span>
+                            </label>
+                            {{ candidat_form.annees_experience }}
+                            {% if candidat_form.annees_experience.errors %}
+                                <span class="error">{{ candidat_form.annees_experience.errors }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ candidat_form.niveau_etude.id_for_label }}">
+                                Niveau d'études<span class="required">*</span>
+                            </label>
+                            {{ candidat_form.niveau_etude }}
+                            {% if candidat_form.niveau_etude.errors %}
+                                <span class="error">{{ candidat_form.niveau_etude.errors }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ candidat_form.bio.id_for_label }}">Biographie / À propos de moi</label>
+                        {{ candidat_form.bio }}
+                        {% if candidat_form.bio.errors %}
+                            <span class="error">{{ candidat_form.bio.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Section Compétences -->
+                <div class="cv-section">
+                    <h3 class="section-title">
+                        <span>💡</span>
+                        Compétences
+                    </h3>
+                    {% if candidat.competences.all %}
+                        <div class="skills-preview">
+                            {% for competence in candidat.competences.all %}
+                                <span class="badge badge-success">{{ competence.nom }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="info-box">
+                            <p><strong>💡 Information :</strong> Les compétences sont extraites automatiquement depuis votre CV. Téléchargez un nouveau CV dans la section "Documents" pour mettre à jour vos compétences.</p>
+                        </div>
+                    {% else %}
+                        <div class="info-box">
+                            <p><strong>ℹ️ Information :</strong> Les compétences seront extraites automatiquement depuis votre CV une fois que vous l'aurez téléchargé dans la section "Documents" ci-dessous.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Section Préférences -->
+                <div class="cv-section">
+                    <h3 class="section-title">
+                        <span>🎯</span>
+                        Préférences professionnelles
+                    </h3>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="{{ candidat_form.types_contrat.id_for_label }}">
+                                Type de contrat souhaité<span class="required">*</span>
+                            </label>
+                            {{ candidat_form.types_contrat }}
+                            {% if candidat_form.types_contrat.errors %}
+                                <span class="error">{{ candidat_form.types_contrat.errors }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ candidat_form.salaire_min.id_for_label }}">Salaire minimum souhaité (TND)</label>
+                            {{ candidat_form.salaire_min }}
+                            {% if candidat_form.salaire_min.errors %}
+                                <span class="error">{{ candidat_form.salaire_min.errors }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ candidat_form.disponibilite.id_for_label }}">Date de disponibilité</label>
+                        {{ candidat_form.disponibilite }}
+                        {% if candidat_form.disponibilite.errors %}
+                            <span class="error">{{ candidat_form.disponibilite.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Section Documents -->
+                <div class="cv-section">
+                    <h3 class="section-title">
+                        <span>📄</span>
+                        Documents
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label for="{{ candidat_form.photo.id_for_label }}">Photo de profil</label>
+                        <div class="file-upload-wrapper">
+                            <label class="file-upload-label">
+                                <span>📷 Choisir une photo</span>
+                                {{ candidat_form.photo }}
+                            </label>
+                        </div>
+                        {% if candidat_form.photo.errors %}
+                            <span class="error">{{ candidat_form.photo.errors }}</span>
+                        {% endif %}
+                        {% if candidat.photo %}
+                            <div class="photo-preview-container">
+                                <img src="{{ candidat.photo.url }}" alt="Photo actuelle" class="photo-preview">
+                                <div>
+                                    <strong style="color: #667eea;">Photo actuelle</strong>
+                                    <p style="color: #666; margin: 0.25rem 0 0 0; font-size: 0.9rem;">Téléchargez une nouvelle photo pour la remplacer</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ candidat_form.cv.id_for_label }}">CV (PDF recommandé)</label>
+                        <div class="file-upload-wrapper">
+                            <label class="file-upload-label">
+                                <span>📄 Choisir un fichier CV</span>
+                                {{ candidat_form.cv }}
+                            </label>
+                        </div>
+                        {% if candidat_form.cv.errors %}
+                            <span class="error">{{ candidat_form.cv.errors }}</span>
+                        {% endif %}
+                        {% if candidat.cv %}
+                            <div class="current-file">
+                                <span style="font-size: 1.5rem;">📄</span>
+                                <div style="flex: 1;">
+                                    <strong>CV actuel :</strong>
+                                    <a href="{{ candidat.cv.url }}" target="_blank">
+                                        <span>Voir mon CV</span>
+                                        <span style="font-size: 0.9rem;">↗</span>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="info-box" style="margin-top: 1rem;">
+                            <p><strong>💡 Information :</strong> Téléchargez votre CV au format PDF. Les compétences seront extraites automatiquement depuis votre CV.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid #e0e0e0;">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                        💾 Enregistrer les modifications
+                    </button>
+                    <a href="{% url 'candidates:dashboard_candidat' %}" class="btn btn-secondary" style="padding: 0.875rem 2rem;">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+        
+        <!-- Onglet Mot de passe -->
+        <div id="tab-password" class="tab-content {% if active_tab == 'password' %}active{% endif %}">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="password">
+                
+                <div class="form-group">
+                    <label for="{{ password_form.old_password.id_for_label }}">Mot de passe actuel *</label>
+                    {{ password_form.old_password }}
+                    {% if password_form.old_password.errors %}
+                        <span class="error">{{ password_form.old_password.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ password_form.new_password1.id_for_label }}">Nouveau mot de passe *</label>
+                    {{ password_form.new_password1 }}
+                    {% if password_form.new_password1.errors %}
+                        <span class="error">{{ password_form.new_password1.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ password_form.new_password2.id_for_label }}">Confirmer le nouveau mot de passe *</label>
+                    {{ password_form.new_password2 }}
+                    {% if password_form.new_password2.errors %}
+                        <span class="error">{{ password_form.new_password2.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">🔐 Changer le mot de passe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName, buttonElement) {
+        // Masquer tous les onglets
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Désactiver tous les boutons
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Afficher l'onglet sélectionné
+        const tabContent = document.getElementById('tab-' + tabName);
+        if (tabContent) {
+            tabContent.classList.add('active');
+        }
+        
+        // Activer le bouton correspondant
+        if (buttonElement) {
+            buttonElement.classList.add('active');
+        } else {
+            // Trouver le bouton par index
+            const buttons = document.querySelectorAll('.tab-button');
+            const tabIndex = tabName === 'profil' ? 0 : tabName === 'cv' ? 1 : 2;
+            if (buttons[tabIndex]) {
+                buttons[tabIndex].classList.add('active');
+            }
+        }
+    }
+</script>
+{% endblock %}

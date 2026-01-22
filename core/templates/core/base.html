@@ -22,8 +22,9 @@
         nav {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 1rem 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: relative;
         }
         
         .nav-container {
@@ -33,29 +34,394 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
+            min-height: 70px;
         }
         
         .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
+            font-size: 1.4rem;
+            font-weight: 700;
             text-decoration: none;
             color: white;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logo-icon {
+            font-size: 1.6rem;
+        }
+        
+        /* Hamburger Menu Button */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+            background: transparent;
+            border: none;
+        }
+        
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+        
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
         }
         
         .nav-links {
             display: flex;
-            gap: 2rem;
+            gap: 0.5rem;
             list-style: none;
+            margin: 0;
+            padding: 0;
+            align-items: center;
         }
         
-        .nav-links a {
+        .nav-links li {
+            margin: 0;
+            position: relative;
+        }
+        
+        .nav-links > li > a {
             color: white;
             text-decoration: none;
-            transition: opacity 0.3s;
+            transition: all 0.2s ease;
+            display: block;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            white-space: nowrap;
         }
         
-        .nav-links a:hover {
+        .nav-links > li > a:hover {
             opacity: 0.8;
+        }
+        
+        /* User Menu Dropdown */
+        .user-menu {
+            position: relative;
+        }
+        
+        .user-menu-trigger {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            background: transparent;
+            border: none;
+        }
+        
+        .user-menu-trigger:hover {
+            opacity: 0.8;
+        }
+        
+        .user-menu-chevron {
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+            opacity: 0.8;
+        }
+        
+        .user-menu.active .user-menu-chevron {
+            transform: rotate(180deg);
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .user-menu-trigger:hover .user-avatar {
+            background: rgba(255,255,255,0.25);
+        }
+        
+        .user-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .user-menu-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.25s ease;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .user-menu.active .user-menu-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .user-menu-header {
+            padding: 1rem;
+            background: transparent;
+            color: #333;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .user-menu-header .user-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        .user-menu-header .user-email {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .user-menu-items {
+            padding: 0.5rem 0;
+        }
+        
+        .user-menu-items a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .user-menu-items a:hover {
+            background: #f8f9fa;
+            color: #667eea;
+            padding-left: 1.25rem;
+        }
+        
+        .user-menu-items .menu-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        
+        .user-menu-items a:hover .menu-icon {
+            opacity: 1;
+        }
+        
+        .user-menu-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 0.5rem 0;
+        }
+        
+        .user-menu-items .logout-link {
+            color: #dc3545;
+        }
+        
+        .user-menu-items .logout-link:hover {
+            background: #fff5f5;
+            color: #c82333;
+            padding-left: 1.25rem;
+        }
+        
+        /* Nav Separator */
+        .nav-separator {
+            width: 1px;
+            height: 30px;
+            background: rgba(255,255,255,0.2);
+            margin: 0 0.5rem;
+        }
+        
+        /* Mobile Styles */
+        @media (max-width: 968px) {
+            .nav-links > li > a {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .user-menu-trigger {
+                padding: 0.4rem 0.8rem;
+            }
+            
+            .user-name {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                height: 100vh;
+                width: 300px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                flex-direction: column;
+                padding: 80px 0 30px;
+                gap: 0;
+                transition: right 0.3s ease;
+                box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+                z-index: 1000;
+                overflow-y: auto;
+                align-items: stretch;
+            }
+            
+            .nav-links.active {
+                right: 0;
+            }
+            
+            .nav-links > li {
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                padding: 0;
+            }
+            
+            .nav-links > li > a {
+                padding: 1.2rem 1.5rem;
+                border-radius: 0;
+                font-size: 1rem;
+            }
+            
+            .nav-separator {
+                display: none;
+            }
+            
+            .user-menu {
+                width: 100%;
+            }
+            
+            .user-menu-trigger {
+                width: 100%;
+                justify-content: flex-start;
+                border-radius: 0;
+                border: none;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                padding: 1.2rem 1.5rem;
+            }
+            
+            .user-name {
+                display: block;
+            }
+            
+            .user-menu-chevron {
+                display: none;
+            }
+            
+            .user-menu-dropdown {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                background: rgba(0,0,0,0.1);
+                border-radius: 0;
+                margin: 0;
+                min-width: 100%;
+            }
+            
+            .user-menu-header {
+                padding: 1.2rem 1.5rem;
+                background: transparent;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+            
+            .user-menu-header .user-name {
+                color: white;
+            }
+            
+            .user-menu-header .user-email {
+                color: rgba(255,255,255,0.8);
+            }
+            
+            .user-menu-items a {
+                color: rgba(255,255,255,0.95);
+                padding: 1rem 1.5rem;
+            }
+            
+            .user-menu-items a:hover {
+                background: rgba(255,255,255,0.1);
+                color: white;
+            }
+            
+            .user-menu-divider {
+                background: rgba(255,255,255,0.1);
+            }
+            
+            .user-menu-items .logout-link {
+                color: rgba(255,255,255,0.9);
+            }
+            
+            .user-menu-items .logout-link:hover {
+                background: rgba(255,255,255,0.15);
+                color: white;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            /* Overlay when menu is open */
+            .nav-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            
+            .nav-overlay.active {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1rem;
+            }
+            
+            .nav-links {
+                width: 100%;
+            }
         }
         
         /* Container */
@@ -63,6 +429,13 @@
             max-width: 1200px;
             margin: 2rem auto;
             padding: 0 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+                margin: 1rem auto;
+            }
         }
         
         /* Messages */
@@ -217,29 +590,80 @@
 </head>
 <body>
     <nav>
+        <div class="nav-overlay" id="navOverlay"></div>
         <div class="nav-container">
-            <a href="{% url 'core:home' %}" class="logo">🎯 Recrutement Intelligent</a>
-            <ul class="nav-links">
-                <li><a href="{% url 'recruiters:liste_offres' %}">📋 Toutes les offres</a></li>
+            <a href="{% url 'core:home' %}" class="logo">
+                <span class="logo-icon">🎯</span>
+                <span>Recrutement Intelligent</span>
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'recruiters:liste_offres' %}">Offres d'emploi</a></li>
                 {% if user.is_authenticated %}
                     {% if user.candidat %}
-                        <li><a href="{% url 'candidates:dashboard_candidat' %}">👤 Mon Dashboard</a></li>
-                        <li><a href="{% url 'candidates:mes_candidatures' %}">📝 Mes Candidatures</a></li>
+                        <li><a href="{% url 'candidates:dashboard_candidat' %}">Dashboard</a></li>
+                        <li><a href="{% url 'candidates:mes_candidatures' %}">Mes Candidatures</a></li>
                     {% elif is_recruteur %}
-                        <li><a href="{% url 'recruiters:dashboard_recruteur' %}">💼 Mon Espace Recruteur</a></li>
-                        <li><a href="{% url 'recruiters:creer_offre' %}">➕ Publier une offre</a></li>
+                        <li><a href="{% url 'recruiters:dashboard_recruteur' %}">Espace Recruteur</a></li>
+                        <li><a href="{% url 'recruiters:recommendation' %}">💡 Recommendation</a></li>
                     {% else %}
-                        <li><a href="{% url 'recruiters:dashboard_recruteur' %}">💼 Devenir Recruteur</a></li>
+                        <li><a href="{% url 'recruiters:dashboard_recruteur' %}">Devenir Recruteur</a></li>
                     {% endif %}
-                    <li><a href="{% url 'accounts:modifier_profil' %}">⚙️ Mon compte</a></li>
-                    {% if user.is_superuser %}
-                        <li><a href="/admin/">⚙️ Admin</a></li>
-                    {% endif %}
-                    <li><span style="color: rgba(255,255,255,0.9);">👋 {{ user.get_full_name|default:user.email }}</span></li>
-                    <li><a href="{% url 'accounts:user_logout' %}">🚪 Déconnexion</a></li>
+                    <li class="nav-separator"></li>
+                    <li class="user-menu" id="userMenu">
+                        <div class="user-menu-trigger" id="userMenuTrigger">
+                            {% if user.candidat %}
+                                {% if user.candidat.photo_google %}
+                                    <img src="{{ user.candidat.photo_google }}" alt="{{ user.get_full_name }}" class="user-avatar-img" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+                                {% elif user.candidat.photo %}
+                                    <img src="{{ user.candidat.photo.url }}" alt="{{ user.get_full_name }}" class="user-avatar-img" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+                                {% else %}
+                                    <div class="user-avatar">{{ user.get_full_name|first|default:user.email|first|upper }}</div>
+                                {% endif %}
+                            {% else %}
+                                <div class="user-avatar">{{ user.get_full_name|first|default:user.email|first|upper }}</div>
+                            {% endif %}
+                            <span class="user-name">{{ user.get_full_name|default:user.email|truncatechars:15 }}</span>
+                            <span class="user-menu-chevron">▼</span>
+                        </div>
+                        <div class="user-menu-dropdown">
+                            <div class="user-menu-header">
+                                {% if user.candidat %}
+                                    {% if user.candidat.photo_google %}
+                                        <img src="{{ user.candidat.photo_google }}" alt="{{ user.get_full_name }}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid #667eea;">
+                                    {% elif user.candidat.photo %}
+                                        <img src="{{ user.candidat.photo.url }}" alt="{{ user.get_full_name }}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid #667eea;">
+                                    {% endif %}
+                                {% endif %}
+                                <div class="user-name">{{ user.get_full_name|default:"Utilisateur" }}</div>
+                                <div class="user-email">{{ user.email }}</div>
+                            </div>
+                            <div class="user-menu-items">
+                                <a href="{% url 'accounts:profil_unifie' %}">
+                                    <span class="menu-icon">👤</span>
+                                    <span>Mon Profil</span>
+                                </a>
+                                {% if user.is_superuser %}
+                                <a href="/admin/">
+                                    <span class="menu-icon">⚙️</span>
+                                    <span>Administration</span>
+                                </a>
+                                {% endif %}
+                                <div class="user-menu-divider"></div>
+                                <a href="{% url 'accounts:user_logout' %}" class="logout-link">
+                                    <span class="menu-icon">🚪</span>
+                                    <span>Déconnexion</span>
+                                </a>
+                            </div>
+                        </div>
+                    </li>
                 {% else %}
-                    <li><a href="{% url 'accounts:user_login' %}">🔐 Connexion</a></li>
-                    <li><a href="{% url 'accounts:register' %}">📝 Inscription</a></li>
+                    <li><a href="{% url 'accounts:user_login' %}">Connexion</a></li>
+                    <li><a href="{% url 'accounts:register' %}">Inscription</a></li>
                 {% endif %}
             </ul>
         </div>
@@ -258,5 +682,85 @@
 
         {% block content %}{% endblock %}
     </div>
+    
+    <script>
+        // Mobile menu toggle functionality
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        const navOverlay = document.getElementById('navOverlay');
+        
+        function toggleMenu() {
+            menuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+            document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+        }
+        
+        function closeMenu() {
+            menuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+            navOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        if (menuToggle) {
+            menuToggle.addEventListener('click', toggleMenu);
+        }
+        
+        if (navOverlay) {
+            navOverlay.addEventListener('click', closeMenu);
+        }
+        
+        // Close menu when clicking on a link (mobile)
+        if (navLinks) {
+            const links = navLinks.querySelectorAll('a');
+            links.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        closeMenu();
+                    }
+                });
+            });
+        }
+        
+        // Close menu on window resize if it becomes desktop view
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                closeMenu();
+            }
+        });
+        
+        // User menu dropdown functionality
+        const userMenuTrigger = document.getElementById('userMenuTrigger');
+        const userMenu = document.getElementById('userMenu');
+        
+        if (userMenuTrigger && userMenu) {
+            userMenuTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userMenu.classList.toggle('active');
+            });
+        }
+        
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (userMenu && !userMenu.contains(event.target)) {
+                userMenu.classList.remove('active');
+            }
+        });
+        
+        // Close user menu on mobile when clicking a link
+        if (navLinks) {
+            const userMenuLinks = navLinks.querySelectorAll('.user-menu-items a');
+            userMenuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const userMenu = document.getElementById('userMenu');
+                    if (userMenu && window.innerWidth <= 768) {
+                        userMenu.classList.remove('active');
+                    }
+                });
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
