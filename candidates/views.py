@@ -236,6 +236,11 @@ def modifier_profil(request):
 @login_required
 def dashboard_candidat(request):
     """Dashboard du candidat avec recommandations et statistiques"""
+    # Afficher le message de bienvenue Google si présent dans la session
+    welcome_message = request.session.pop('welcome_message', None)
+    if welcome_message:
+        messages.success(request, welcome_message)
+    
     try:
         candidat = request.user.candidat
     except Candidat.DoesNotExist:

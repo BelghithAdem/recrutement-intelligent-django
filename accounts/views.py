@@ -544,18 +544,16 @@ def google_callback(request):
                 'username': email,  # Utiliser l'email comme username
                 'first_name': first_name,
                 'last_name': last_name,
-                'is_active': True,
+                'is_active': True,  # IMPORTANT: Activer l'utilisateur pour Google OAuth
             }
         )
         
-        if created:
-            # Si l'utilisateur existe déjà mais avec un username différent, mettre à jour
-            user.first_name = first_name
-            user.last_name = last_name
-            user.save()
-            messages.success(request, f"Bienvenue {full_name} ! Votre compte a été créé avec Google.")
-        else:
-            messages.success(request, f"Bienvenue {full_name} !")
+        # Mettre à jour les informations même si l'utilisateur existe déjà
+        # CRITIQUE: S'assurer que l'utilisateur est actif
+        user.first_name = first_name
+        user.last_name = last_name
+        user.is_active = True  # Forcer l'activation pour les connexions Google
+        user.save()
         
         # Créer ou mettre à jour le profil candidat AVANT la connexion
         candidat, candidat_created = Candidat.objects.get_or_create(
@@ -576,80 +574,28 @@ def google_callback(request):
         
         # Connecter l'utilisateur APRÈS avoir créé le profil
         # Spécifier explicitement le backend d'authentification
-        # C'est crucial pour que Django enregistre correctement l'utilisateur dans la session
         user.backend = 'django.contrib.auth.backends.ModelBackend'
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         
-        # Récupérer l'URL de redirection AVANT de modifier la session
+        # Récupérer l'URL de redirection
         next_url = request.session.get('google_oauth_next', '')
         if next_url:
             del request.session['google_oauth_next']
         
-        # Forcer la sauvegarde de la session pour garantir la persistance
-        # Ceci est crucial pour que l'authentification persiste après la redirection
+        # Stocker un flag de bienvenue dans la session pour l'afficher après redirection
+        if created:
+            request.session['welcome_message'] = f"Bienvenue {full_name} ! Votre compte a été créé avec Google."
+        else:
+            request.session['welcome_message'] = f"Bienvenue {full_name} !"
+        
+        # Forcer la sauvegarde de la session
         request.session.modified = True
         request.session.save()
         
-        # SOLUTION: Utiliser une page HTML intermédiaire avec meta-refresh
-        # pour donner le temps au cookie de session d'être envoyé au navigateur
+        # Redirection directe sans page intermédiaire
         from django.urls import reverse
         dashboard_url = reverse('candidates:dashboard_candidat') if not next_url else next_url
-        
-        # Créer une réponse HTML qui redirige via JavaScript ET meta-refresh
-        html_content = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <meta http-equiv="refresh" content="0;url={dashboard_url}">
-            <title>Redirection...</title>
-            <style>
-                body {{
-                    font-family: Arial, sans-serif;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 100vh;
-                    margin: 0;
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    color: white;
-                }}
-                .loader {{
-                    text-align: center;
-                }}
-                .spinner {{
-                    border: 4px solid rgba(255, 255, 255, 0.3);
-                    border-top: 4px solid white;
-                    border-radius: 50%;
-                    width: 40px;
-                    height: 40px;
-                    animation: spin 1s linear infinite;
-                    margin: 0 auto 20px;
-                }}
-                @keyframes spin {{
-                    0% {{ transform: rotate(0deg); }}
-                    100% {{ transform: rotate(360deg); }}
-                }}
-            </style>
-        </head>
-        <body>
-            <div class="loader">
-                <div class="spinner"></div>
-                <h2>Connexion réussie !</h2>
-                <p>Redirection vers votre dashboard...</p>
-            </div>
-            <script>
-                // Redirection JavaScript (backup si meta-refresh échoue)
-                setTimeout(function() {{
-                    window.location.href = '{dashboard_url}';
-                }}, 100);
-            </script>
-        </body>
-        </html>
-        """
-        
-        from django.http import HttpResponse
-        return HttpResponse(html_content)
+        return redirect(dashboard_url)
         
     except requests.exceptions.RequestException as e:
         messages.error(request, f"Erreur lors de la communication avec Google: {str(e)}")
